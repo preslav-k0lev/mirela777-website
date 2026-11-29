@@ -1,6 +1,19 @@
 from django.urls import path
-from .views import index
+
+from .views import (
+    add_to_cart,
+    category_detail,
+    favorites_list,
+    home,
+    product_detail,
+    toggle_favorite,
+)
 
 urlpatterns = [
-    path('', index, name='products'),
+    path('', home, name='products'),
+    path('category/<int:pk>/', category_detail, name='category_detail'),
+    path('product/<slug:slug>/', product_detail, name='product_detail'),
+    path('favorites/', favorites_list, name='favorites_list'),
+    path('favorites/toggle/<int:product_id>/', toggle_favorite, name='toggle_favorite'),
+    path('cart/add/', add_to_cart, name='add_to_cart'),
 ]

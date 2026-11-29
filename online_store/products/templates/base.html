@@ -3,118 +3,879 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Mirela - Спално Бельо</title>
-    <!-- Bootstrap 5 CSS -->
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
-    <!-- Google Fonts -->
-    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700&family=Montserrat:wght@300;400;600&display=swap"
+    <title>{% block title %}Mirela 777 – Спално бельо от естествени тъкани{% endblock %}</title>
+    <meta name="description"
+          content="{% block meta_description %}Спално бельо от памучен сатен, ранфорс и поплин. Безплатна доставка, 14 дни за връщане, плащане при доставка.{% endblock %}">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600;700&family=Manrope:wght@400;500;700&display=swap"
           rel="stylesheet">
     <style>
+        :root {
+            --chalk: #f6f6f3;
+            --paper: #ffffff;
+            --ink: #1e2a36;
+            --sage: #dfe5df;
+            --sage-deep: #6f8272;
+            --brass: #b08d57;
+            --muted: #667078;
+            --line: #e3e5e1;
+        }
+
         body {
-            font-family: 'Montserrat', sans-serif;
-            background-color: #fcfcfc;
+            font-family: 'Manrope', sans-serif;
+            background: var(--chalk);
+            color: var(--ink);
+            line-height: 1.6;
         }
 
-        h1, h2, h3, .lead {
-            font-family: 'Playfair Display', serif;
-            color: #888888
-        }
-
-        .navbar {
-            background-color: white;
-            border-bottom: 1px solid #eee;
-        }
-
-        .navbar-brand {
-            font-size: 1.8rem;
-            color: #333 !important;
-        }
-
-        .hero-section {
-            background: url('https://mirela-bg.eu/img/home-slider/slider1.jpg') center/cover;
-            height: 60vh;
-            display: flex;
-            align-items: center;
-            color: white;
-            margin-bottom: 3rem;
-        }
-
-        .product-card {
-            border: none;
-            transition: 0.3s;
-            background: none;
-        }
-
-        .product-card:hover {
-            transform: translateY(-5px);
-        }
-
-        .product-img {
-            height: 350px;
-            object-fit: cover;
-            border-radius: 4px;
-        }
-
-        .price {
-            color: #b08d57;
+        h1, h2, h3, h4, .brand {
+            font-family: 'Cormorant Garamond', serif;
             font-weight: 600;
-            font-size: 1.2rem;
+            color: var(--ink);
+            line-height: 1.1;
         }
 
+        h1 {
+            font-size: clamp(2.6rem, 6vw, 4.6rem);
+            letter-spacing: -.01em;
+        }
+
+        h2 {
+            font-size: clamp(2rem, 4vw, 2.9rem);
+        }
+
+        a {
+            color: inherit;
+        }
+
+        :focus-visible {
+            outline: 2px solid var(--brass);
+            outline-offset: 3px;
+        }
+
+        .section {
+            padding: 5rem 0;
+        }
+
+        .section-head {
+            display: flex;
+            justify-content: space-between;
+            align-items: end;
+            gap: 1rem;
+            margin-bottom: 2.2rem;
+            flex-wrap: wrap;
+        }
+
+        .link-more {
+            color: var(--ink);
+            text-decoration: none;
+            border-bottom: 1px solid var(--brass);
+            padding-bottom: 2px;
+        }
+
+        .link-more:hover {
+            color: var(--brass);
+        }
+
+        /* Buttons */
         .btn-mirela {
-            background-color: #333;
-            color: white;
-            border-radius: 0;
-            padding: 10px 25px;
+            background: var(--ink);
+            color: #fff;
+            border-radius: 2px;
+            padding: .85rem 2rem;
+            font-weight: 500;
+            border: 1px solid var(--ink);
+            transition: background .2s, border-color .2s;
         }
 
         .btn-mirela:hover {
-            background-color: #b08d57;
-            color: white;
+            background: var(--brass);
+            border-color: var(--brass);
+            color: #fff;
         }
 
+        .btn-ghost {
+            background: transparent;
+            color: var(--ink);
+            border: 1px solid var(--ink);
+            border-radius: 2px;
+            padding: .85rem 2rem;
+            font-weight: 500;
+            transition: background .2s, color .2s;
+        }
+
+        .btn-ghost:hover {
+            background: var(--ink);
+            color: #fff;
+        }
+
+        /* Header */
+        .topbar {
+            background: var(--ink);
+            color: #e8ece9;
+            font-size: .85rem;
+            text-align: center;
+            padding: .5rem 1rem;
+        }
+
+        .navbar {
+            background: rgba(255, 255, 255, .94);
+            backdrop-filter: blur(8px);
+            border-bottom: 1px solid var(--line);
+        }
+
+        .brand {
+            font-size: 2rem;
+            text-decoration: none;
+            letter-spacing: .02em;
+        }
+
+        .navbar .nav-link {
+            color: var(--ink);
+            font-weight: 500;
+            padding: .5rem 1rem;
+        }
+
+        .navbar .nav-link:hover {
+            color: var(--brass);
+        }
+
+        .nav-icons a {
+            color: var(--ink);
+            font-size: 1.25rem;
+            margin-left: 1.1rem;
+            text-decoration: none;
+            position: relative;
+        }
+
+        .cart-count {
+            position: absolute;
+            top: -8px;
+            right: -10px;
+            background: var(--brass);
+            color: #fff;
+            font-size: .65rem;
+            font-family: 'Manrope', sans-serif;
+            border-radius: 10px;
+            padding: 0 5px;
+        }
+
+        /* Hero */
+        .hero {
+            display: grid;
+            grid-template-columns: 1fr 1.15fr;
+            min-height: 76vh;
+        }
+
+        .hero-copy {
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            padding: 4rem max(1.5rem, calc((100vw - 1320px) / 2 + 12px)) 4rem max(1.5rem, calc((100vw - 1320px) / 2 + 12px));
+            background: var(--sage);
+        }
+
+        .hero-copy p {
+            max-width: 34ch;
+            color: #46525a;
+            font-size: 1.1rem;
+            margin: 1.4rem 0 2rem;
+        }
+
+        .hero-img {
+            position: relative;
+            min-height: 320px;
+            overflow: hidden;
+            background: var(--sage);
+        }
+
+        .hero-img img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            position: absolute;
+            inset: 0;
+        }
+
+        @media (max-width: 900px) {
+            .hero {
+                grid-template-columns: 1fr;
+            }
+
+            .hero-img {
+                order: -1;
+                min-height: 42vh;
+            }
+        }
+
+        /* Key values */
+        .values {
+            background: var(--paper);
+            border-bottom: 1px solid var(--line);
+        }
+
+        .value {
+            display: flex;
+            gap: .9rem;
+            align-items: flex-start;
+            padding: 1.6rem .5rem;
+        }
+
+        .value i {
+            font-size: 1.7rem;
+            color: var(--brass);
+            line-height: 1;
+        }
+
+        .value strong {
+            display: block;
+            font-size: .98rem;
+        }
+
+        .value span {
+            color: var(--muted);
+            font-size: .85rem;
+        }
+
+        /* Categories */
+        .cat-tile {
+            display: flex;
+            align-items: end;
+            min-height: 280px;
+            padding: 1.8rem;
+            background: var(--sage);
+            text-decoration: none;
+            position: relative;
+            overflow: hidden;
+            border-radius: 4px;
+            transition: transform .3s ease, box-shadow .3s ease;
+        }
+
+        .cat-tile:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.08);
+        }
+
+        .cat-tile-bg {
+            position: absolute;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            z-index: 1;
+            transition: transform .5s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+        }
+
+        .cat-tile:hover .cat-tile-bg {
+            transform: scale(1.06);
+        }
+
+        .cat-tile-content {
+            position: relative;
+            z-index: 2;
+        }
+
+        .cat-tile.has-image::before {
+            content: '';
+            position: absolute;
+            inset: 0;
+            background: linear-gradient(to top, rgba(20, 27, 34, 0.78) 0%, rgba(20, 27, 34, 0.25) 55%, rgba(0, 0, 0, 0.05) 100%);
+            z-index: 1;
+            transition: opacity .3s ease;
+        }
+
+        .cat-tile.has-image:hover::before {
+            opacity: 0.92;
+        }
+
+        .cat-tile.has-image h3,
+        .cat-tile.has-image small {
+            color: #ffffff;
+            text-shadow: 0 2px 4px rgba(0, 0, 0, 0.35);
+        }
+
+        .cat-tile h3 {
+            font-size: 1.9rem;
+            margin: 0;
+        }
+
+        .cat-tile small {
+            display: block;
+            color: var(--muted);
+            font-family: 'Manrope', sans-serif;
+            font-size: .85rem;
+            margin-top: .3rem;
+        }
+
+        .cat-tile.tall {
+            min-height: 580px;
+            background: var(--ink);
+        }
+
+        .cat-tile.tall h3, .cat-tile.tall small {
+            color: #fff;
+        }
+
+        .cat-tile.tall:hover {
+            background: #2b3947;
+        }
+
+        /* Products */
+        .product-card {
+            text-decoration: none;
+            display: block;
+        }
+
+        .product-media {
+            position: relative;
+            aspect-ratio: 4/5;
+            background: var(--sage);
+            overflow: hidden;
+        }
+
+        .product-media img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            transition: transform .5s;
+        }
+
+        .product-card:hover .product-media img {
+            transform: scale(1.04);
+        }
+
+        .badge-new {
+            position: absolute;
+            top: 12px;
+            left: 12px;
+            background: var(--paper);
+            font-size: .75rem;
+            padding: .2rem .65rem;
+        }
+
+        .product-name {
+            font-size: 1.05rem;
+            margin: .9rem 0 .15rem;
+            font-weight: 500;
+        }
+
+        .price {
+            color: var(--brass);
+            font-weight: 700;
+        }
+
+        .price-old {
+            color: var(--muted);
+            text-decoration: line-through;
+            font-size: .9rem;
+            margin-left: .4rem;
+        }
+
+        /* Materials */
+        .materials {
+            background: var(--ink);
+            color: #dfe5df;
+        }
+
+        .materials h2, .materials h3 {
+            color: #fff;
+        }
+
+        .material {
+            border-top: 1px solid rgba(255, 255, 255, .2);
+            padding: 1.6rem 0;
+        }
+
+        .material p {
+            color: #b9c3bd;
+            margin: .4rem 0 0;
+            font-size: .95rem;
+        }
+
+        /* Reviews */
+        .review {
+            background: var(--paper);
+            padding: 2rem;
+            height: 100%;
+            border: 1px solid var(--line);
+        }
+
+        .stars {
+            color: var(--brass);
+            letter-spacing: 2px;
+        }
+
+        .review p {
+            margin: .8rem 0 1rem;
+        }
+
+        .review small {
+            color: var(--muted);
+        }
+
+        /* Newsletter */
+        .newsletter {
+            background: var(--sage);
+        }
+
+        .newsletter .form-control {
+            border-radius: 2px;
+            border: 1px solid var(--sage-deep);
+            padding: .85rem 1rem;
+        }
+
+        /* Footer */
         footer {
-            background: #1a1a1a;
-            color: #ccc;
-            padding: 20px 0;
-            margin-top: 50px;
+            background: var(--ink);
+            color: #b9c3bd;
+            padding: 4rem 0 1.5rem;
+            font-size: .93rem;
+        }
+
+        footer h4 {
+            color: #fff;
+            font-size: 1.4rem;
+            margin-bottom: 1rem;
+        }
+
+        footer a {
+            color: #b9c3bd;
+            text-decoration: none;
+        }
+
+        footer a:hover {
+            color: var(--brass);
+        }
+
+        footer ul {
+            list-style: none;
+            padding: 0;
+            margin: 0;
+        }
+
+        footer li {
+            margin-bottom: .45rem;
+        }
+
+        .footer-bottom {
+            border-top: 1px solid rgba(255, 255, 255, .15);
+            margin-top: 2.5rem;
+            padding-top: 1.2rem;
+            font-size: .85rem;
+        }
+
+        /* Favorite Button */
+        .btn-fav {
+            position: absolute;
+            top: 12px;
+            right: 12px;
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, 0.92);
+            backdrop-filter: blur(4px);
+            border: 1px solid var(--line);
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--muted);
+            font-size: 1.15rem;
+            transition: all .2s ease;
+            cursor: pointer;
+            z-index: 5;
+            padding: 0;
+            box-shadow: 0 2px 6px rgba(0,0,0,0.06);
+        }
+
+        .btn-fav:hover {
+            background: #fff;
+            color: #d90429;
+            transform: scale(1.08);
+        }
+
+        .btn-fav.active {
+            background: #fff;
+            color: #d90429;
+        }
+
+        .btn-fav.active i::before {
+            content: "\f415"; /* bi-heart-fill */
+        }
+
+        /* Category Hero */
+        .cat-hero {
+            background: var(--sage);
+            padding: 4rem 0 3.5rem;
+            border-bottom: 1px solid var(--line);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .cat-hero-bg {
+            position: absolute;
+            right: 0;
+            top: 0;
+            bottom: 0;
+            width: 45%;
+            object-fit: cover;
+            opacity: 0.22;
+            mask-image: linear-gradient(to left, rgba(0,0,0,1) 0%, transparent 100%);
+            -webkit-mask-image: linear-gradient(to left, rgba(0,0,0,1) 0%, transparent 100%);
+        }
+
+        .breadcrumb {
+            font-size: 0.85rem;
+            margin-bottom: 1.2rem;
+        }
+
+        .breadcrumb a {
+            color: var(--muted);
+            text-decoration: none;
+        }
+
+        .breadcrumb a:hover {
+            color: var(--brass);
+        }
+
+        .breadcrumb-item + .breadcrumb-item::before {
+            color: var(--muted);
+        }
+
+        .breadcrumb .active {
+            color: var(--ink);
+            font-weight: 500;
+        }
+
+        /* Filter Pills */
+        .filter-pill {
+            display: inline-flex;
+            align-items: center;
+            padding: 0.45rem 1.1rem;
+            font-size: 0.88rem;
+            font-weight: 500;
+            border: 1px solid var(--line);
+            background: var(--paper);
+            color: var(--ink);
+            border-radius: 2px;
+            text-decoration: none;
+            transition: all .2s;
+        }
+
+        .filter-pill:hover, .filter-pill.active {
+            background: var(--ink);
+            border-color: var(--ink);
+            color: #fff;
+        }
+
+        /* Product Detail Styles */
+        .gallery-main {
+            position: relative;
+            aspect-ratio: 4/5;
+            background: var(--sage);
+            overflow: hidden;
+            border-radius: 2px;
+            border: 1px solid var(--line);
+        }
+
+        .gallery-main img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            transition: opacity .3s ease;
+        }
+
+        .gallery-thumbs {
+            display: flex;
+            gap: 0.75rem;
+            margin-top: 0.85rem;
+            overflow-x: auto;
+            padding-bottom: 4px;
+        }
+
+        .gallery-thumb {
+            width: 80px;
+            height: 95px;
+            flex-shrink: 0;
+            border-radius: 2px;
+            overflow: hidden;
+            cursor: pointer;
+            border: 2px solid transparent;
+            opacity: 0.65;
+            transition: all .2s;
+            background: var(--sage);
+        }
+
+        .gallery-thumb.active, .gallery-thumb:hover {
+            opacity: 1;
+            border-color: var(--brass);
+        }
+
+        .gallery-thumb img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .variant-btn {
+            border: 1px solid var(--line);
+            background: #fff;
+            padding: 0.7rem 1.2rem;
+            font-size: 0.9rem;
+            font-weight: 500;
+            border-radius: 2px;
+            cursor: pointer;
+            transition: all .2s ease;
+            text-align: left;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 1rem;
+        }
+
+        .variant-btn:hover {
+            border-color: var(--brass);
+        }
+
+        .variant-btn.active {
+            border-color: var(--ink);
+            background: var(--ink);
+            color: #fff;
+        }
+
+        .variant-btn.active .variant-price {
+            color: #fff;
+        }
+
+        .qty-input-group {
+            display: inline-flex;
+            border: 1px solid var(--line);
+            border-radius: 2px;
+            background: #fff;
+        }
+
+        .qty-btn {
+            width: 42px;
+            height: 48px;
+            border: none;
+            background: transparent;
+            font-size: 1.1rem;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            color: var(--ink);
+            transition: background .15s;
+        }
+
+        .qty-btn:hover {
+            background: var(--sage);
+        }
+
+        .qty-input {
+            width: 55px;
+            height: 48px;
+            border: none;
+            text-align: center;
+            font-weight: 600;
+            font-size: 1rem;
+            background: transparent;
+        }
+
+        .feature-item {
+            display: flex;
+            align-items: center;
+            gap: 0.8rem;
+            padding: 0.8rem 0;
+            border-bottom: 1px solid var(--line);
+            font-size: 0.92rem;
+        }
+
+        .feature-item i {
+            font-size: 1.25rem;
+            color: var(--brass);
+        }
+
+        .size-badge {
+            font-size: 0.72rem;
+            background: #f1f3f0;
+            color: #46525a;
+            padding: 2px 7px;
+            border-radius: 2px;
+            border: 1px solid var(--line);
+            display: inline-block;
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            * {
+                transition: none !important;
+            }
         }
     </style>
 </head>
 <body>
 
+<div class="topbar">Безплатна доставка над 100 € &nbsp;|&nbsp; Плащане при доставка &nbsp;|&nbsp; 14 дни за връщане
+</div>
+
 <nav class="navbar navbar-expand-lg sticky-top">
     <div class="container">
-        <a class="navbar-brand" href="/"><strong>MIRELA 777</strong></a>
-        <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
-            <span class="navbar-toggler-icon"></span>
+        <a class="brand navbar-brand" href="/">Mirela 777</a>
+        <button class="navbar-toggler border-0" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav"
+                aria-label="Меню">
+            <i class="bi bi-list fs-2"></i>
         </button>
         <div class="collapse navbar-collapse" id="navbarNav">
             <ul class="navbar-nav mx-auto">
-                {% for category in categories %}
+                {% for cat in nav_categories %}
                 <li class="nav-item">
-                    <a class="nav-link text-uppercase" href="#">{{ category.name }}</a>
+                    <a class="nav-link {% if category and category.pk == cat.pk %}active text-brass fw-bold{% endif %}" href="{% url 'category_detail' cat.pk %}">{{ cat.name }}</a>
                 </li>
+                {% empty %}
+                    {% for cat in categories %}
+                    <li class="nav-item">
+                        <a class="nav-link" href="{% url 'category_detail' cat.pk %}">{{ cat.name }}</a>
+                    </li>
+                    {% endfor %}
                 {% endfor %}
             </ul>
-            <div class="d-flex align-items-center">
-                <a href="#" class="text-dark me-3"><i class="bi bi-person"></i> Профил</a>
-                <a href="#" class="btn btn-outline-dark position-relative">
-                    Количка
+            <div class="nav-icons d-flex align-items-center">
+                {% if user.is_authenticated %}
+                <a href="/admin/" aria-label="Профил" title="Вход като {{ user.email }}"><i class="bi bi-person-check text-success"></i></a>
+                {% else %}
+                <a href="{% url 'login' %}" aria-label="Вход" title="Вход"><i class="bi bi-person"></i></a>
+                {% endif %}
+                <a href="{% url 'favorites_list' %}" aria-label="Любими" class="position-relative" title="Любими продукти">
+                    <i class="bi bi-heart"></i>
+                    <span class="cart-count fav-count-badge" id="fav-count">{{ favorites_count|default:0 }}</span>
+                </a>
+                <a href="#" aria-label="Количка" class="position-relative" title="Количка">
+                    <i class="bi bi-bag"></i>
+                    <span class="cart-count" id="cart-count">0</span>
                 </a>
             </div>
         </div>
     </div>
 </nav>
 
+{% if messages %}
+<div class="container mt-3">
+    {% for message in messages %}
+    <div class="alert alert-{{ message.tags|default:'info' }} alert-dismissible fade show" role="alert">
+        {{ message }}
+        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Затвори"></button>
+    </div>
+    {% endfor %}
+</div>
+{% endif %}
+
 {% block content %}{% endblock %}
 
 <footer>
-    <div class="container text-center">
-        <p>&copy; 2026 Mirela777. All Rights Reserved.</p>
+    <div class="container">
+        <div class="row g-4">
+            <div class="col-lg-6">
+                <h4>Mirela 777</h4>
+                <p>Спално бельо от естествени тъкани, шито с грижа за по-добър сън.</p>
+            </div>
+            <!--            <div class="col-6 col-lg-2">-->
+            <!--                <h4>Магазин</h4>-->
+            <!--                <ul>-->
+            <!--                    {% for category in categories %}-->
+            <!--                    <li><a href="#">{{ category.name }}</a></li>-->
+            <!--                    {% endfor %}-->
+            <!--                </ul>-->
+            <!--            </div>-->
+            <div class="col-6 col-lg-3">
+                <h4>Помощ</h4>
+                <ul>
+                    <li><a href="#">Доставка и плащане</a></li>
+                    <li><a href="#">Връщане и замяна</a></li>
+                    <li><a href="#">Размери и ръководство</a></li>
+                    <li><a href="#">Грижа за бельото</a></li>
+                    <li><a href="#">Често задавани въпроси</a></li>
+                </ul>
+            </div>
+            <div class="col-lg-3">
+                <h4>Контакти</h4>
+                <ul>
+                    <li><i class="bi bi-telephone me-2"></i>+359 887 319 853</li>
+                    <li><i class="bi bi-telephone me-2"></i>+359 888 804 009</li>
+                    <li><i class="bi bi-envelope me-2"></i>office@mirela-bg.eu</li>
+                    <li class="mt-3 fs-5"><a href="#" class="me-3" aria-label="Facebook"><i class="bi bi-facebook"></i></a><a
+                            href="#" aria-label="Instagram"><i class="bi bi-instagram"></i></a></li>
+                </ul>
+            </div>
+        </div>
+        <div class="footer-bottom d-flex justify-content-between flex-wrap gap-2">
+            <span>&copy; 2026 Mirela 777. Всички права запазени.</span>
+            <span><a href="#">Общи условия</a> &nbsp;·&nbsp; <a href="#">Поверителност</a></span>
+        </div>
     </div>
 </footer>
 
-<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    function getCookie(name) {
+        let cookieValue = null;
+        if (document.cookie && document.cookie !== '') {
+            const cookies = document.cookie.split(';');
+            for (let i = 0; i < cookies.length; i++) {
+                const cookie = cookies[i].trim();
+                if (cookie.substring(0, name.length + 1) === (name + '=')) {
+                    cookieValue = decodeURIComponent(cookie.substring(name.length + 1));
+                    break;
+                }
+            }
+        }
+        return cookieValue;
+    }
+    const csrftoken = getCookie('csrftoken');
+
+    // Handle AJAX favorite toggling
+    document.querySelectorAll('.btn-fav').forEach(function(btn) {
+        btn.addEventListener('click', function(e) {
+            e.preventDefault();
+            e.stopPropagation();
+            const productId = this.getAttribute('data-product-id');
+            const url = `/favorites/toggle/${productId}/`;
+
+            fetch(url, {
+                method: 'POST',
+                headers: {
+                    'X-CSRFToken': csrftoken,
+                    'X-Requested-With': 'XMLHttpRequest',
+                    'Accept': 'application/json'
+                }
+            })
+            .then(res => res.json())
+            .then(data => {
+                if (data.success) {
+                    const allMatching = document.querySelectorAll(`.btn-fav[data-product-id="${productId}"]`);
+                    allMatching.forEach(b => {
+                        if (data.is_favorite) {
+                            b.classList.add('active');
+                            b.setAttribute('title', 'Премахни от любими');
+                        } else {
+                            b.classList.remove('active');
+                            b.setAttribute('title', 'Добави в любими');
+                        }
+                    });
+                    const countBadge = document.getElementById('fav-count');
+                    if (countBadge) {
+                        countBadge.textContent = data.total_favorites;
+                    }
+                }
+            })
+            .catch(err => {
+                console.error(err);
+                window.location.href = `/favorites/toggle/${productId}/`;
+            });
+        });
+    });
+});
+</script>
 </body>
 </html>

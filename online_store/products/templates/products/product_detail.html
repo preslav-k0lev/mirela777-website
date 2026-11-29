@@ -1,0 +1,293 @@
+{% extends "base.html" %}
+
+{% block title %}{{ product.name }} – Mirela 777{% endblock %}
+{% block meta_description %}{{ product.meta_description|default:product.description|truncatewords:25 }}{% endblock %}
+
+{% block content %}
+
+<div class="container py-4">
+    <!-- BREADCRUMBS -->
+    <nav aria-label="breadcrumb">
+        <ol class="breadcrumb">
+            <li class="breadcrumb-item"><a href="/"><i class="bi bi-house-door me-1"></i>Начало</a></li>
+            <li class="breadcrumb-item"><a href="{% url 'category_detail' product.category.pk %}">{{
+                product.category.name }}</a></li>
+            <li class="breadcrumb-item active" aria-current="page">{{ product.name }}</li>
+        </ol>
+    </nav>
+
+    <!-- PRODUCT MAIN ROW -->
+    <div class="row g-5 mt-1">
+        <!-- LEFT: GALLERY -->
+        <div class="col-lg-6">
+            <div class="gallery-main position-relative">
+                <button class="btn-fav {% if product.id in favorite_ids %}active{% endif %}"
+                        data-product-id="{{ product.id }}"
+                        title="{% if product.id in favorite_ids %}Премахни от любими{% else %}Добави в любими{% endif %}"
+                        aria-label="Любими">
+                    <i class="bi bi-heart"></i>
+                </button>
+
+                {% with product.get_main_image as img_url %}
+                {% if img_url %}
+                <img id="mainGalleryImg" src="{{ img_url }}" alt="{{ product.name }}" loading="eager">
+                {% else %}
+                <img id="mainGalleryImg" src="https://placehold.co/600x750?text=Mirela+777" alt="{{ product.name }}"
+                     loading="eager">
+                {% endif %}
+                {% endwith %}
+            </div>
+
+            <!-- THUMBNAILS -->
+            {% if all_media %}
+            <div class="gallery-thumbs">
+                {% for media in all_media %}
+                <div class="gallery-thumb {% if forloop.first %}active{% endif %}"
+                     onclick="changeMainImage('{{ media.image_url }}', this)">
+                    <img src="{{ media.image_url }}" alt="{{ media.alt_text|default:product.name }}">
+                </div>
+                {% endfor %}
+            </div>
+            {% endif %}
+        </div>
+
+        <!-- RIGHT: DETAILS & ORDER OPTIONS -->
+        <div class="col-lg-6">
+            <div class="d-flex align-items-center gap-2 mb-2">
+                <a href="{% url 'category_detail' product.category.pk %}"
+                   class="badge bg-light text-dark border text-decoration-none">
+                    {{ product.category.name }}
+                </a>
+                {% if product.material %}
+                <span class="badge bg-white text-muted border">{{ product.material }}</span>
+                {% endif %}
+                {% if selected_variant and selected_variant.is_in_stock %}
+                <span class="badge bg-success-subtle text-success border border-success-subtle">
+                    <i class="bi bi-check2-circle me-1"></i>В наличност
+                </span>
+                {% else %}
+                <span class="badge bg-warning-subtle text-warning border border-warning-subtle">
+                    <i class="bi bi-exclamation-circle me-1"></i>Ограничена наличност
+                </span>
+                {% endif %}
+            </div>
+
+            <h1 class="h2 mb-2">{{ product.title|default:product.name }}</h1>
+
+            <!-- PRICE -->
+            <div class="d-flex align-items-baseline gap-3 my-3">
+                <span class="fs-2 fw-bold text-brass" id="displayPrice">
+                    {{ selected_variant.price|default:product.get_min_price }} €
+                </span>
+                <span class="text-muted small">с включено ДДС</span>
+            </div>
+
+            <hr class="my-3">
+
+            <!-- FORM FOR VARIANT SELECTION & ADD TO CART -->
+            <form method="post" action="{% url 'add_to_cart' %}" id="orderForm">
+                {% csrf_token %}
+                <input type="hidden" name="variant_id" id="selectedVariantId" value="{{ selected_variant.id }}">
+
+                <!-- SIZE / VARIANT SELECTOR -->
+                {% if variants %}
+                <div class="mb-4">
+                    <label class="form-label fw-bold d-flex justify-content-between">
+                        <span>Избери размер (Product Variant):</span>
+                        <span class="text-muted small">Наличност: <span id="displayStock">{% if selected_variant.is_in_stock %}В наличност ({{ selected_variant.quantity }} бр.){% else %}Изчерпан{% endif %}</span></span>
+                    </label>
+                    <div class="d-flex flex-column gap-2" id="variantButtons">
+                        {% for variant in variants %}
+                        <div class="variant-btn {% if selected_variant.id == variant.id %}active{% endif %}"
+                             data-variant-id="{{ variant.id }}"
+                             data-sku="{{ variant.sku }}"
+                             data-price="{{ variant.price }}"
+                             data-quantity="{{ variant.quantity }}"
+                             data-stock="{{ variant.is_in_stock|yesno:'В наличност,Изчерпан' }}"
+                             data-dimensions="{{ variant.dimensions|default:'Стандартни' }}"
+                             data-weight="{{ variant.weight|default:'--' }}"
+                             data-image="{% if variant.image %}{{ variant.image.url }}{% endif %}"
+                             onclick="selectVariant(this)">
+                            <div>
+                                <span class="fw-semibold">{{ variant.size }}</span>
+                                <small class="text-muted d-block" style="font-size: 0.78rem;">SKU: {{ variant.sku
+                                    }}</small>
+                            </div>
+                            <span class="variant-price fw-bold text-brass">{{ variant.price }} €</span>
+                        </div>
+                        {% endfor %}
+                    </div>
+                </div>
+                {% endif %}
+
+                <!-- QUANTITY & ADD TO CART BUTTONS -->
+                <div class="d-flex gap-3 align-items-center flex-wrap mb-4">
+                    <div>
+                        <label class="form-label small fw-semibold d-block mb-1">Количество:</label>
+                        <div class="qty-input-group">
+                            <button type="button" class="qty-btn" onclick="updateQty(-1)">-</button>
+                            <input type="number" name="quantity" id="productQty" value="1" min="1" max="99"
+                                   class="qty-input">
+                            <button type="button" class="qty-btn" onclick="updateQty(1)">+</button>
+                        </div>
+                    </div>
+
+                    <div class="flex-grow-1" style="min-width: 200px; padding-top: 24px;">
+                        <button type="submit"
+                                class="btn btn-mirela w-100 py-3 fs-6 d-flex align-items-center justify-content-center gap-2">
+                            <i class="bi bi-bag-plus fs-5"></i>
+                            <span>Добави в количката</span>
+                        </button>
+                    </div>
+                </div>
+            </form>
+
+            <!-- KEY ATTRIBUTES TABLE -->
+            <div class="card border p-3 bg-light rounded-2 mb-4">
+                <div class="row g-2 small">
+                    <div class="col-6">
+                        <span class="text-muted">Материал:</span>
+                        <strong class="d-block text-dark">{{ product.material|default:"100% Естествен памук" }}</strong>
+                    </div>
+                    <div class="col-6">
+                        <span class="text-muted">Брой калъфки:</span>
+                        <strong class="d-block text-dark">{{ product.pillow_cases }} бр.</strong>
+                    </div>
+                    <div class="col-6">
+                        <span class="text-muted">Размери:</span>
+                        <strong class="d-block text-dark" id="displayDimensions">{{selected_variant.dimensions|default:"200x220"}}</strong>
+                    </div>
+                    <div class="col-6">
+                        <span class="text-muted">Тегло:</span>
+                        <strong class="d-block text-dark" id="displayWeight">{{selected_variant.weight|default:"1.80"}}
+                            кг</strong>
+                    </div>
+                </div>
+            </div>
+
+            <!-- DESCRIPTION & SPECIFICATIONS ACCORDION -->
+            <div class="accordion" id="productAccordion">
+                <div class="accordion-item border-0 border-bottom rounded-0">
+                    <h2 class="accordion-header">
+                        <button class="accordion-button bg-transparent fw-semibold px-0 text-dark" type="button"
+                                data-bs-toggle="collapse" data-bs-target="#descCollapse" aria-expanded="true">
+                            Описание на продукта
+                        </button>
+                    </h2>
+                    <div id="descCollapse" class="accordion-collapse collapse show" data-bs-parent="#productAccordion">
+                        <div class="accordion-body px-0 text-muted" style="line-height: 1.7;">
+                            {{ product.description|linebreaks }}
+                        </div>
+                    </div>
+                </div>
+
+                <div class="accordion-item border-0 border-bottom rounded-0">
+                    <h2 class="accordion-header">
+                        <button class="accordion-button collapsed bg-transparent fw-semibold px-0 text-dark"
+                                type="button" data-bs-toggle="collapse" data-bs-target="#shippingCollapse">
+                            Доставка и връщане
+                        </button>
+                    </h2>
+                    <div id="shippingCollapse" class="accordion-collapse collapse" data-bs-parent="#productAccordion">
+                        <div class="accordion-body px-0 small text-muted">
+                            <ul class="list-unstyled mb-0 d-flex flex-column gap-2">
+                                <li><i class="bi bi-truck text-brass me-2"></i><strong>Безплатна доставка</strong> за
+                                    поръчки над 100 € до офис на куриер или адрес.
+                                </li>
+                                <li><i class="bi bi-cash-coin text-brass me-2"></i><strong>Наложен платеж</strong> с
+                                    опция за преглед преди плащане.
+                                </li>
+                                <li><i class="bi bi-arrow-repeat text-brass me-2"></i><strong>14 дни право на замяна и
+                                    връщане</strong>, ако продуктът не отговаря на очакванията ви.
+                                </li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+    </div>
+
+    <!-- RELATED PRODUCTS -->
+    {% if related_products %}
+    <section class="section pt-5 mt-4 border-top">
+        <div class="section-head">
+            <h2>Още от {{ product.category.name }}</h2>
+            <a href="{% url 'category_detail' product.category.pk %}" class="link-more">Виж всички</a>
+        </div>
+        <div class="row row-cols-2 row-cols-lg-4 g-4">
+            {% for rel_prod in related_products %}
+            <div class="col">
+                <a href="{% url 'product_detail' rel_prod.slug %}" class="product-card">
+                    <div class="product-media">
+                        {% with rel_prod.get_main_image as img_url %}
+                        {% if img_url %}
+                        <img src="{{ img_url }}" alt="{{ rel_prod.name }}" loading="lazy">
+                        {% else %}
+                        <img src="https://placehold.co/400x400?text=Mirela+777" alt="{{ rel_prod.name }}"
+                             loading="lazy">
+                        {% endif %}
+                        {% endwith %}
+                    </div>
+                    <div class="product-name">{{ rel_prod.name }}</div>
+                    {% with rel_prod.get_min_price as price %}
+                    {% if price %}<span class="price">от {{ price }} €</span>{% endif %}
+                    {% endwith %}
+                </a>
+            </div>
+            {% endfor %}
+        </div>
+    </section>
+    {% endif %}
+
+</div>
+
+<script>
+    function changeMainImage(url, thumbElement) {
+        const mainImg = document.getElementById('mainGalleryImg');
+        if (mainImg) {
+            mainImg.style.opacity = '0.4';
+            setTimeout(() => {
+                mainImg.src = url;
+                mainImg.style.opacity = '1';
+            }, 150);
+        }
+        document.querySelectorAll('.gallery-thumb').forEach(t => t.classList.remove('active'));
+        if (thumbElement) thumbElement.classList.add('active');
+    }
+
+    function selectVariant(element) {
+        document.querySelectorAll('.variant-btn').forEach(btn => btn.classList.remove('active'));
+        element.classList.add('active');
+
+        const variantId = element.getAttribute('data-variant-id');
+        const price = element.getAttribute('data-price');
+        const stock = element.getAttribute('data-stock');
+        const quantity = element.getAttribute('data-quantity');
+        const dimensions = element.getAttribute('data-dimensions');
+        const weight = element.getAttribute('data-weight');
+
+        document.getElementById('selectedVariantId').value = variantId;
+        document.getElementById('displayPrice').textContent = price + ' €';
+        document.getElementById('displayStock').textContent = stock + ' (' + quantity + ' бр.)';
+        document.getElementById('displayDimensions').textContent = dimensions;
+        document.getElementById('displayWeight').textContent = weight + ' кг';
+
+        const variantImg = element.getAttribute('data-image');
+        if (variantImg) {
+            changeMainImage(variantImg);
+        }
+    }
+
+    function updateQty(change) {
+        const input = document.getElementById('productQty');
+        let current = parseInt(input.value) || 1;
+        current += change;
+        if (current < 1) current = 1;
+        if (current > 99) current = 99;
+        input.value = current;
+    }
+</script>
+
+{% endblock %}

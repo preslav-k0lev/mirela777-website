@@ -1,0 +1,230 @@
+{% extends "base.html" %}
+
+{% block content %}
+
+<!-- HERO -->
+<section class="hero">
+    <div class="hero-copy">
+        <h1>Сън, който започва от тъканта</h1>
+        <p>Спално бельо от памучен сатен, ранфорс и поплин – меко, дишащо и здраво след стотици пранета.</p>
+        <div class="d-flex gap-3 flex-wrap">
+            <a href="#categories" class="btn btn-mirela">Разгледай продуктите</a>
+            <!--            <a href="#categories" class="btn btn-ghost">Избери размер</a>-->
+        </div>
+    </div>
+    <div class="hero-img" role="img" aria-label="Спален комплект Mirela">
+        {% if site_settings.hero_image %}
+        <img src="{{ site_settings.hero_image.url }}"
+             alt="{% if site_settings.hero_title %}{{ site_settings.hero_title }}{% else %}Спален комплект Mirela{% endif %}">
+        {% endif %}
+    </div>
+</section>
+
+<!-- KEY VALUES -->
+<section class="values">
+    <div class="container">
+        <div class="row row-cols-2 row-cols-lg-4">
+            <div class="col">
+                <div class="value"><i class="bi bi-truck"></i>
+                    <div><strong>Безплатна доставка</strong><span>за поръчки над 100 €</span></div>
+                </div>
+            </div>
+            <div class="col">
+                <div class="value"><i class="bi bi-arrow-repeat"></i>
+                    <div><strong>14 дни за връщане</strong><span>лесна замяна и връщане</span></div>
+                </div>
+            </div>
+            <div class="col">
+                <div class="value"><i class="bi bi-cash-coin"></i>
+                    <div><strong>Плащане при доставка</strong><span>или сигурно с карта</span></div>
+                </div>
+            </div>
+            <div class="col">
+                <div class="value"><i class="bi bi-patch-check"></i>
+                    <div><strong>Висококачествени материи</strong><span>безопасни за кожата</span></div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- CATEGORIES -->
+<section class="section" id="categories">
+    <div class="container">
+        <div class="section-head">
+            <h2>Пазарувай по категория</h2>
+            <a href="#categories" class="link-more">Виж всички</a>
+        </div>
+        <div class="row g-3">
+            <div class="col-lg-5">
+                {% if featured_category %}
+                <a href="{% url 'category_detail' featured_category.pk %}" class="cat-tile tall h-100 {% if featured_category.image %}has-image{% endif %}">
+                    {% if featured_category.image %}
+                    <img src="{{ featured_category.image.url }}" alt="{{ featured_category.name }}" class="cat-tile-bg"
+                         loading="lazy">
+                    {% endif %}
+                    <div class="cat-tile-content">
+                        <h3>{{ featured_category.name }}</h3>
+                        <small>Разгледай колекцията</small>
+                    </div>
+                </a>
+                {% else %}
+                <a href="#categories" class="cat-tile tall h-100">
+                    <div class="cat-tile-content">
+                        <h3>Нови колекции</h3>
+                        <small>Най-новото от сезона</small>
+                    </div>
+                </a>
+                {% endif %}
+            </div>
+            <div class="col-lg-7">
+                <div class="row g-3">
+                    {% for category in other_categories %}
+                    <div class="col-sm-6">
+                        <a href="{% url 'category_detail' category.pk %}" class="cat-tile {% if category.image %}has-image{% endif %}">
+                            {% if category.image %}
+                            <img src="{{ category.image.url }}" alt="{{ category.name }}" class="cat-tile-bg"
+                                 loading="lazy">
+                            {% endif %}
+                            <div class="cat-tile-content">
+                                <h3>{{ category.name }}</h3>
+                                <small>Разгледай</small>
+                            </div>
+                        </a>
+                    </div>
+                    {% empty %}
+                    {% if not featured_category %}
+                    <div class="col-sm-6">
+                        <a href="#categories" class="cat-tile">
+                            <div class="cat-tile-content"><h3>Спални комплекти</h3><small>Разгледай</small></div>
+                        </a>
+                    </div>
+                    <div class="col-sm-6">
+                        <a href="#categories" class="cat-tile">
+                            <div class="cat-tile-content"><h3>Памучен сатен</h3><small>Разгледай</small></div>
+                        </a>
+                    </div>
+                    {% endif %}
+                    {% endfor %}
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- BESTSELLERS -->
+<section class="section pt-0" id="bestsellers">
+    <div class="container">
+        <div class="section-head">
+            <h2>Най-търсени комплекти</h2>
+            <a href="#categories" class="link-more">Всички категории</a>
+        </div>
+        <div class="row g-4 row-cols-2 row-cols-lg-4">
+            {% for product in products %}
+            <div class="col">
+                <div class="product-card h-100 d-flex flex-column">
+                    <div class="product-media position-relative">
+                        <button class="btn-fav {% if product.id in favorite_ids %}active{% endif %}" 
+                                data-product-id="{{ product.id }}" 
+                                title="{% if product.id in favorite_ids %}Премахни от любими{% else %}Добави в любими{% endif %}"
+                                aria-label="Любими">
+                            <i class="bi bi-heart"></i>
+                        </button>
+                        <a href="{% url 'product_detail' product.slug %}" class="d-block w-100 h-100">
+                            {% with product.get_main_image as img_url %}
+                            {% if img_url %}
+                            <img src="{{ img_url }}" alt="{{ product.name }}" loading="lazy">
+                            {% else %}
+                            <img src="https://placehold.co/400x400?text=Mirela+777" alt="{{ product.name }}" loading="lazy">
+                            {% endif %}
+                            {% endwith %}
+                        </a>
+                    </div>
+                    <div class="product-card-body d-flex flex-column flex-grow-1 pt-3">
+                        <small class="text-muted text-uppercase" style="font-size: 0.75rem;">{{ product.category.name }}</small>
+                        <a href="{% url 'product_detail' product.slug %}" class="text-decoration-none text-dark">
+                            <div class="product-name fs-6 fw-semibold mt-1 mb-1">{{ product.name }}</div>
+                        </a>
+                        <div class="mt-auto pt-2">
+                            {% with product.get_min_price as price %}
+                            {% if price %}<span class="price fs-5">{{ price }} €</span>{% endif %}
+                            {% endwith %}
+                            <a href="{% url 'product_detail' product.slug %}" class="btn btn-mirela btn-detail w-100 mt-2">
+                                Виж детайли
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+</section>
+
+<!-- MATERIALS -->
+<section class="section materials">
+    <div class="container">
+        <div class="row g-5">
+            <div class="col-lg-5">
+                <h2>Три тъкани, три усещания</h2>
+                <p class="mt-3">Не знаеш коя да избереш? Ето разликите, обяснени просто.</p>
+                <a href="#" class="btn btn-ghost mt-3" style="color:#fff;border-color:#fff">Ръководство за тъканите</a>
+            </div>
+            <div class="col-lg-7">
+                <div class="material"><h3>Памук</h3>
+                    <p>Мек, дишащ и 100% естествен. Нежен към кожата, осигурява комфорт през всеки сезон.</p></div>
+                <div class="material"><h3>Памучен сатен</h3>
+                    <p>Гладък и хладен на допир, с леко сияние. За усещане като в хотел.</p></div>
+                <div class="material"><h3>Ранфорс</h3>
+                    <p>Плътен, траен и лесен за поддръжка. Практичният избор за всеки ден.</p></div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- REVIEWS -->
+<section class="section">
+    <div class="container">
+        <div class="section-head"><h2>Какво казват клиентите</h2></div>
+        <div class="row g-3">
+            <div class="col-md-4">
+                <div class="review">
+                    <div class="stars">★★★★★</div>
+                    <p>Много мек плат, не се мачка лесно и цветовете са същите като на снимките.</p><small>Мария,
+                    София</small></div>
+            </div>
+            <div class="col-md-4">
+                <div class="review">
+                    <div class="stars">★★★★★</div>
+                    <p>Поръчах във вторник, получих в четвъртък. След 10 пранета изглежда като нов.</p><small>Георги,
+                    Пловдив</small></div>
+            </div>
+            <div class="col-md-4">
+                <div class="review">
+                    <div class="stars">★★★★★</div>
+                    <p>Взех го за подарък и получих само комплименти. Опаковката е красива.</p><small>Десислава,
+                    Варна</small></div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- NEWSLETTER -->
+<section class="section newsletter">
+    <div class="container">
+        <div class="row justify-content-center text-center">
+            <div class="col-lg-6">
+                <h2>5% отстъпка за първата поръчка</h2>
+                <p class="mt-3 mb-4">Запиши се и получавай новите колекции и промоциите преди всички.</p>
+                <form method="post" action="#" class="d-flex gap-2 flex-wrap flex-sm-nowrap">
+                    {% csrf_token %}
+                    <input type="email" name="email" class="form-control" placeholder="Твоят имейл" aria-label="Имейл"
+                           required>
+                    <button type="submit" class="btn btn-mirela text-nowrap">Запиши ме</button>
+                </form>
+            </div>
+        </div>
+    </div>
+</section>
+
+{% endblock %}

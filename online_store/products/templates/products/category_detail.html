@@ -1,0 +1,172 @@
+{% extends "base.html" %}
+
+{% block title %}{{ category.name }} – Mirela 777{% endblock %}
+{% block meta_description %}Разгледайте висококачествено спално бельо от категория {{ category.name }}. Естествени материи, комфорт и елегантност за вашия дом.{% endblock %}
+
+{% block content %}
+
+<!-- CATEGORY HERO -->
+<section class="cat-hero">
+    {% if category.image %}
+    <img src="{{ category.image.url }}" alt="{{ category.name }}" class="cat-hero-bg" loading="lazy">
+    {% endif %}
+    <div class="container cat-hero-content">
+        <nav aria-label="breadcrumb">
+            <ol class="breadcrumb">
+                <li class="breadcrumb-item"><a href="/"><i class="bi bi-house-door me-1"></i>Начало</a></li>
+                <li class="breadcrumb-item"><a href="/#categories">Категории</a></li>
+                <li class="breadcrumb-item active" aria-current="page">{{ category.name }}</li>
+            </ol>
+        </nav>
+
+        <div class="row align-items-center">
+            <div class="col-lg-8">
+                <h1 class="mb-2">{{ category.name }}</h1>
+                <p class="text-muted mb-0 fs-5" style="max-width: 60ch;">
+                    Открийте нашите селектирани спални комплекти, създадени от фини естествени тъкани за непреходен стил и пълноценен сън.
+                </p>
+            </div>
+            <div class="col-lg-4 text-lg-end mt-3 mt-lg-0">
+                <span class="badge bg-white text-dark border px-3 py-2 fs-6">
+                    <strong class="text-brass">{{ products_count }}</strong> {% if products_count == 1 %}продукт{% else %}продукта{% endif %}
+                </span>
+            </div>
+        </div>
+
+        <!-- CATEGORY NAVIGATION PILLS -->
+        <div class="d-flex gap-2 overflow-x-auto mt-4 pb-2">
+            <a href="/" class="filter-pill"><i class="bi bi-grid me-1"></i>Всички</a>
+            {% for cat in nav_categories %}
+            <a href="{% url 'category_detail' cat.pk %}" class="filter-pill {% if cat.pk == category.pk %}active{% endif %}">
+                {{ cat.name }}
+            </a>
+            {% endfor %}
+        </div>
+    </div>
+</section>
+
+<!-- PRODUCTS SECTION -->
+<section class="section py-5">
+    <div class="container">
+        
+        <!-- TOOLBAR: Filters & Sorting -->
+        <div class="d-flex justify-content-between align-items-center flex-wrap gap-3 mb-4 pb-3 border-bottom">
+            <!-- Material filter -->
+            <div class="d-flex align-items-center gap-2 flex-wrap">
+                <span class="text-muted small fw-semibold me-1"><i class="bi bi-funnel me-1"></i>Материя:</span>
+                <a href="?sort={{ sort_option }}" class="badge rounded-pill px-3 py-2 text-decoration-none {% if not selected_material %}bg-dark text-white{% else %}bg-light text-dark border{% endif %}">
+                    Всички
+                </a>
+                {% for mat in materials %}
+                <a href="?material={{ mat|urlencode }}&sort={{ sort_option }}" class="badge rounded-pill px-3 py-2 text-decoration-none {% if selected_material == mat %}bg-dark text-white{% else %}bg-light text-dark border{% endif %}">
+                    {{ mat }}
+                </a>
+                {% endfor %}
+            </div>
+
+            <!-- Sorting dropdown -->
+            <div class="d-flex align-items-center gap-2 ms-auto">
+                <label for="sortSelect" class="small text-muted text-nowrap fw-semibold">Подреди по:</label>
+                <select id="sortSelect" class="form-select form-select-sm" style="width: auto; min-width: 180px;" onchange="location = this.value;">
+                    <option value="?{% if selected_material %}material={{ selected_material|urlencode }}&{% endif %}sort=newest" {% if sort_option == 'newest' %}selected{% endif %}>Най-нови</option>
+                    <option value="?{% if selected_material %}material={{ selected_material|urlencode }}&{% endif %}sort=price_asc" {% if sort_option == 'price_asc' %}selected{% endif %}>Цена (възходяща)</option>
+                    <option value="?{% if selected_material %}material={{ selected_material|urlencode }}&{% endif %}sort=price_desc" {% if sort_option == 'price_desc' %}selected{% endif %}>Цена (низходяща)</option>
+                    <option value="?{% if selected_material %}material={{ selected_material|urlencode }}&{% endif %}sort=name" {% if sort_option == 'name' %}selected{% endif %}>Име (А - Я)</option>
+                </select>
+            </div>
+        </div>
+
+        <!-- PRODUCTS GRID -->
+        {% if products %}
+        <div class="row row-cols-2 row-cols-md-3 row-cols-lg-4 g-4">
+            {% for product in products %}
+            <div class="col">
+                <div class="product-card h-100 d-flex flex-column">
+                    <!-- Product Media -->
+                    <div class="product-media position-relative">
+                        <!-- Add to Favorites Button -->
+                        <button class="btn-fav {% if product.id in favorite_ids %}active{% endif %}" 
+                                data-product-id="{{ product.id }}" 
+                                title="{% if product.id in favorite_ids %}Премахни от любими{% else %}Добави в любими{% endif %}"
+                                aria-label="Любими">
+                            <i class="bi bi-heart"></i>
+                        </button>
+
+                        <a href="{% url 'product_detail' product.slug %}" class="d-block w-100 h-100">
+                            {% with product.get_main_image as img_url %}
+                                {% if img_url %}
+                                    <img src="{{ img_url }}" alt="{{ product.name }}" loading="lazy">
+                                {% else %}
+                                    <img src="https://placehold.co/400x500?text=Mirela+777" alt="{{ product.name }}" loading="lazy">
+                                {% endif %}
+                            {% endwith %}
+                        </a>
+
+                        {% if product.material %}
+                        <span class="badge-new" style="left: 12px; top: 12px;">{{ product.material }}</span>
+                        {% endif %}
+                    </div>
+
+                    <!-- Product Card Body -->
+                    <div class="product-card-body d-flex flex-column flex-grow-1 pt-3">
+                        <small class="text-muted text-uppercase" style="font-size: 0.75rem; letter-spacing: 0.05em;">{{ category.name }}</small>
+                        
+                        <a href="{% url 'product_detail' product.slug %}" class="text-decoration-none text-dark">
+                            <div class="product-name fs-6 fw-semibold mt-1 mb-1" title="{{ product.name }}">{{ product.name }}</div>
+                        </a>
+
+                        <!-- Available sizes snippet -->
+                        <div class="d-flex flex-wrap gap-1 my-2">
+                            {% for variant in product.variants.all|slice:":3" %}
+                            <span class="size-badge">{{ variant.size }}</span>
+                            {% endfor %}
+                            {% if product.variants.all|length > 3 %}
+                            <span class="size-badge">+{{ product.variants.all|length|add:"-3" }}</span>
+                            {% endif %}
+                        </div>
+
+                        <!-- Price and CTA -->
+                        <div class="mt-auto pt-2">
+                            <div class="d-flex align-items-baseline gap-2 mb-2">
+                                <span class="text-muted small">от</span>
+                                <span class="price fs-5">{{ product.get_min_price|default:"--" }} €</span>
+                            </div>
+
+                            <!-- "Виж детайли" Button -->
+                            <a href="{% url 'product_detail' product.slug %}" class="btn btn-mirela btn-detail w-100 d-flex align-items-center justify-content-center gap-2">
+                                <span>Виж детайли</span>
+                                <i class="bi bi-arrow-right small"></i>
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+        {% else %}
+        <!-- EMPTY STATE -->
+        <div class="text-center py-5 my-4">
+            <div class="mb-3">
+                <i class="bi bi-inbox text-muted" style="font-size: 3.5rem;"></i>
+            </div>
+            <h3 class="h4">Няма намерени продукти в тази категория</h3>
+            <p class="text-muted" style="max-width: 45ch; margin: 0 auto 1.5rem;">
+                {% if selected_material %}
+                Няма продукти с избраната материя "{{ selected_material }}". Опитайте да премахнете филтъра.
+                {% else %}
+                Скоро ще добавим нови спални комплекти тук. Разгледайте останалите ни предложения!
+                {% endif %}
+            </p>
+            <div class="d-flex gap-2 justify-content-center">
+                {% if selected_material %}
+                <a href="?" class="btn btn-ghost">Изчисти филтъра</a>
+                {% endif %}
+                <a href="/" class="btn btn-mirela">Към началната страница</a>
+            </div>
+        </div>
+        {% endif %}
+
+    </div>
+</section>
+
+{% endblock %}
