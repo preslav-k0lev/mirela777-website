@@ -1,0 +1,53 @@
+{% comment %}Left column for login / register. Param: variant ("login" | "register").{% endcomment %}
+<aside class="auth-visual{% if site_settings.hero_image %} has-media{% endif %}" data-auth-reveal>
+    {% if site_settings.hero_image %}
+    <div class="auth-visual-media" aria-hidden="true">
+        <img src="{{ site_settings.hero_image.url }}" alt="" fetchpriority="high">
+    </div>
+    {% endif %}
+
+    <div class="auth-visual-inner">
+        <a href="/" class="auth-visual-brand">Mirela 777</a>
+
+        <div>
+            {% if variant == 'register' %}
+            <p class="auth-eyebrow">Нов профил</p>
+            <h2 class="auth-visual-title">Създадено с <em>грижа</em> за съня</h2>
+            <p class="auth-visual-text">Спално бельо от памучен сатен, ранфорс и поплин — с профил всичко любимо е на
+                едно място.</p>
+            <ul class="auth-perks">
+                <li><i class="bi bi-heart"
+                       aria-hidden="true"></i><span>Любими модели, запазени на всяко устройство</span></li>
+                <li><i class="bi bi-bag-check" aria-hidden="true"></i><span>Количка, която ви изчаква</span></li>
+                <li><i class="bi bi-cash-coin" aria-hidden="true"></i><span>Плащане при доставка с преглед</span></li>
+            </ul>
+            {% else %}
+            <p class="auth-visual-text">Влезте, за да продължите оттам, докъдето сте стигнали —
+                любимите
+                комплекти и
+                количката ви са запазени.</p>
+            <ul class="auth-perks">
+                <li><i class="bi bi-bag-check" aria-hidden="true"></i><span>Запазена количка между посещенията</span>
+                </li>
+                <li><i class="bi bi-heart" aria-hidden="true"></i><span>Синхронизиран списък с любими</span></li>
+                <li><i class="bi bi-truck" aria-hidden="true"></i><span>Безплатна доставка над 100 €</span></li>
+            </ul>
+            {% endif %}
+        </div>
+
+        <dl class="auth-stats">
+            <div>
+                <dt>30+</dt>
+                <dd>години опит</dd>
+            </div>
+            <div>
+                <dt>100%</dt>
+                <dd>естествени тъкани</dd>
+            </div>
+            <div>
+                <dt>14</dt>
+                <dd>дни за връщане</dd>
+            </div>
+        </dl>
+    </div>
+</aside>

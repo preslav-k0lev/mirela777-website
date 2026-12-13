@@ -1,0 +1,8 @@
+{% extends 'users/base.html' %}
+
+{% block title %}Изход – Mirela 777{% endblock %}
+
+{% block auth_content %}
+{% url 'login' as login_url %}{% url 'products' as shop_url %}
+{% include 'users/_status.html' with icon='bi-moon-stars' eyebrow='До скоро' title='Излязохте от профила си' text='Благодарим ви, че бяхте с Mirela 777. Приятни сънища!' primary_url=login_url primary_text='Вход отново' secondary_url=shop_url secondary_text='Към магазина' %}
+{% endblock %}

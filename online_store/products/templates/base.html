@@ -12,14 +12,14 @@
           rel="stylesheet">
     <style>
         :root {
-            --chalk: #FAF7F2;          /* топъл кремав фон / лен */
+            --chalk: #FAF7F2; /* топъл кремав фон / лен */
             --paper: #ffffff;
-            --ink: #2C221E;            /* топъл тъмен шоколадов тон */
-            --sage: #F3ECE2;           /* топъл овесен/ленен цвят */
-            --sage-deep: #D8C7B5;      /* топъл капучино кант */
-            --brass: #C08244;          /* топъл кехлибар / карамел */
-            --muted: #7D7065;          /* меко топло сиво-кафяво */
-            --line: #EBE3D7;           /* топла бежова разделителна линия */
+            --ink: #2C221E; /* топъл тъмен шоколадов тон */
+            --sage: #F3ECE2; /* топъл овесен/ленен цвят */
+            --sage-deep: #D8C7B5; /* топъл капучино кант */
+            --brass: #C08244; /* топъл кехлибар / карамел */
+            --muted: #7D7065; /* меко топло сиво-кафяво */
+            --line: #EBE3D7; /* топла бежова разделителна линия */
         }
 
         body {
@@ -141,12 +141,45 @@
             color: var(--brass);
         }
 
-        .nav-icons a {
+        .text-brass {
+            color: var(--brass) !important;
+        }
+
+        .nav-icons > a,
+        .nav-icons > .dropdown > .nav-icon-btn {
             color: var(--ink);
             font-size: 1.25rem;
             margin-left: 1.1rem;
             text-decoration: none;
             position: relative;
+            background: transparent;
+            border: none;
+            padding: 0;
+            line-height: 1;
+        }
+
+        .nav-icons > a:hover,
+        .nav-icons > .dropdown > .nav-icon-btn:hover {
+            color: var(--brass);
+        }
+
+        .nav-icons .dropdown-menu {
+            border-radius: 2px;
+            border: 1px solid var(--line);
+            box-shadow: 0 12px 32px rgba(44, 34, 30, 0.1);
+            min-width: 220px;
+        }
+
+        .nav-icons .dropdown-item {
+            font-size: 0.92rem;
+            color: var(--ink);
+            padding: 0.55rem 1rem;
+        }
+
+        .nav-icons .dropdown-item:hover,
+        .nav-icons .dropdown-item:focus {
+            background: var(--sage);
+            color: var(--ink);
         }
 
         .cart-count {
@@ -485,7 +518,7 @@
             cursor: pointer;
             z-index: 5;
             padding: 0;
-            box-shadow: 0 2px 6px rgba(0,0,0,0.06);
+            box-shadow: 0 2px 6px rgba(0, 0, 0, 0.06);
         }
 
         .btn-fav:hover {
@@ -520,8 +553,8 @@
             width: 45%;
             object-fit: cover;
             opacity: 0.22;
-            mask-image: linear-gradient(to left, rgba(0,0,0,1) 0%, transparent 100%);
-            -webkit-mask-image: linear-gradient(to left, rgba(0,0,0,1) 0%, transparent 100%);
+            mask-image: linear-gradient(to left, rgba(0, 0, 0, 1) 0%, transparent 100%);
+            -webkit-mask-image: linear-gradient(to left, rgba(0, 0, 0, 1) 0%, transparent 100%);
         }
 
         .breadcrumb {
@@ -706,6 +739,30 @@
             display: inline-block;
         }
 
+        /* Discreet entrance effects, enabled only when JavaScript is available. */
+        .motion-ready [data-reveal] {
+            opacity: 0;
+            transform: translateY(14px);
+            transition: opacity .55s ease, transform .55s cubic-bezier(.2, .7, .2, 1);
+        }
+
+        .motion-ready [data-reveal].is-visible {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        .product-card, .cat-tile, .btn-fav, .nav-icons a {
+            transition: transform .25s ease, box-shadow .25s ease, color .2s ease, background-color .2s ease;
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            .motion-ready [data-reveal] {
+                opacity: 1;
+                transform: none;
+                transition: none;
+            }
+        }
+
         @media (prefers-reduced-motion: reduce) {
             * {
                 transition: none !important;
@@ -730,47 +787,78 @@
             <ul class="navbar-nav mx-auto">
                 {% for cat in nav_categories %}
                 <li class="nav-item">
-                    <a class="nav-link {% if category and category.pk == cat.pk %}active text-brass fw-bold{% endif %}" href="{% url 'category_detail' cat.pk %}">{{ cat.name }}</a>
+                    <a class="nav-link {% if category and category.pk == cat.pk %}active text-brass fw-bold{% endif %}"
+                       href="{% url 'category_detail' cat.pk %}">{{ cat.name }}</a>
                 </li>
                 {% empty %}
-                    {% for cat in categories %}
-                    <li class="nav-item">
-                        <a class="nav-link" href="{% url 'category_detail' cat.pk %}">{{ cat.name }}</a>
-                    </li>
-                    {% endfor %}
+                {% for cat in categories %}
+                <li class="nav-item">
+                    <a class="nav-link" href="{% url 'category_detail' cat.pk %}">{{ cat.name }}</a>
+                </li>
+                {% endfor %}
                 {% endfor %}
             </ul>
             <div class="nav-icons d-flex align-items-center">
                 {% if user.is_authenticated %}
-                <a href="/admin/" aria-label="Профил" title="Вход като {{ user.email }}"><i class="bi bi-person-check text-success"></i></a>
+                <div class="dropdown">
+                    <button class="nav-icon-btn" type="button" data-bs-toggle="dropdown" aria-expanded="false"
+                            aria-label="Профил" title="Вход като {{ user.email }}">
+                        <i class="bi bi-person-check text-brass"></i>
+                    </button>
+                    <ul class="dropdown-menu dropdown-menu-end mt-2">
+                        <li class="px-3 py-2 border-bottom" style="border-color: var(--line) !important;">
+                            <small class="text-muted d-block">Влезли сте като</small>
+                            <span class="fw-semibold small text-truncate d-block" style="max-width: 190px;">{{ user.first_name }} {{ user.last_name }}</span>
+                            <span class="fw-semibold small text-truncate d-block" style="max-width: 190px;">{{ user.email }}</span>
+                        </li>
+                        {% if user.is_staff %}
+                        <li><a class="dropdown-item" href="/admin/"><i class="bi bi-sliders me-2"></i>Админ панел</a>
+                        </li>
+                        {% endif %}
+                        <li>
+                            <hr class="dropdown-divider my-1" style="border-color: var(--line);">
+                        </li>
+                        <li>
+                            <form method="post" action="{% url 'logout' %}" class="m-0">
+                                {% csrf_token %}
+                                <button type="submit" class="dropdown-item text-danger w-100 text-start">
+                                    <i class="bi bi-box-arrow-right me-2"></i>Изход
+                                </button>
+                            </form>
+                        </li>
+                    </ul>
+                </div>
                 {% else %}
                 <a href="{% url 'login' %}" aria-label="Вход" title="Вход"><i class="bi bi-person"></i></a>
                 {% endif %}
-                <a href="{% url 'favorites_list' %}" aria-label="Любими" class="position-relative" title="Любими продукти">
+                <a href="{% url 'favorites_list' %}" aria-label="Любими" class="position-relative"
+                   title="Любими продукти">
                     <i class="bi bi-heart"></i>
                     <span class="cart-count fav-count-badge" id="fav-count">{{ favorites_count|default:0 }}</span>
                 </a>
-                <a href="#" aria-label="Количка" class="position-relative" title="Количка">
+                <a href="{% url 'cart' %}" aria-label="Количка" class="position-relative" title="Количка">
                     <i class="bi bi-bag"></i>
-                    <span class="cart-count" id="cart-count">0</span>
+                    <span class="cart-count" id="cart-count">{{ cart_count|default:0 }}</span>
                 </a>
             </div>
         </div>
     </div>
 </nav>
 
-{% if messages %}
-<div class="container mt-3">
-    {% for message in messages %}
-    <div class="alert alert-{{ message.tags|default:'info' }} alert-dismissible fade show" role="alert">
-        {{ message }}
-        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Затвори"></button>
+<main>
+    {% if messages %}
+    <div class="container mt-3">
+        {% for message in messages %}
+        <div class="alert alert-{{ message.tags|default:'info' }} alert-dismissible fade show" role="alert">
+            {{ message }}
+            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Затвори"></button>
+        </div>
+        {% endfor %}
     </div>
-    {% endfor %}
-</div>
-{% endif %}
+    {% endif %}
 
-{% block content %}{% endblock %}
+    {% block content %}{% endblock %}
+</main>
 
 <footer>
     <div class="container">
@@ -818,65 +906,97 @@
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
 
 <script>
-document.addEventListener('DOMContentLoaded', function() {
-    function getCookie(name) {
-        let cookieValue = null;
-        if (document.cookie && document.cookie !== '') {
-            const cookies = document.cookie.split(';');
-            for (let i = 0; i < cookies.length; i++) {
-                const cookie = cookies[i].trim();
-                if (cookie.substring(0, name.length + 1) === (name + '=')) {
-                    cookieValue = decodeURIComponent(cookie.substring(name.length + 1));
-                    break;
-                }
-            }
-        }
-        return cookieValue;
-    }
-    const csrftoken = getCookie('csrftoken');
+    document.addEventListener('DOMContentLoaded', function () {
+        const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-    // Handle AJAX favorite toggling
-    document.querySelectorAll('.btn-fav').forEach(function(btn) {
-        btn.addEventListener('click', function(e) {
-            e.preventDefault();
-            e.stopPropagation();
-            const productId = this.getAttribute('data-product-id');
-            const url = `/favorites/toggle/${productId}/`;
-
-            fetch(url, {
-                method: 'POST',
-                headers: {
-                    'X-CSRFToken': csrftoken,
-                    'X-Requested-With': 'XMLHttpRequest',
-                    'Accept': 'application/json'
-                }
-            })
-            .then(res => res.json())
-            .then(data => {
-                if (data.success) {
-                    const allMatching = document.querySelectorAll(`.btn-fav[data-product-id="${productId}"]`);
-                    allMatching.forEach(b => {
-                        if (data.is_favorite) {
-                            b.classList.add('active');
-                            b.setAttribute('title', 'Премахни от любими');
-                        } else {
-                            b.classList.remove('active');
-                            b.setAttribute('title', 'Добави в любими');
+        // Reveal meaningful content as it enters the viewport; keep the first screen immediate.
+        if (!reduceMotion && 'IntersectionObserver' in window) {
+            const revealTargets = document.querySelectorAll(
+                'main > *, .hero, .values, .section, .cat-hero, .section-head, .value, .cat-tile, .product-card, .material, .review, .newsletter, footer .row > [class*="col-"]'
+            );
+            if (revealTargets.length) {
+                document.body.classList.add('motion-ready');
+                const observer = new IntersectionObserver((entries, currentObserver) => {
+                    entries.forEach(entry => {
+                        if (entry.isIntersecting) {
+                            entry.target.classList.add('is-visible');
+                            currentObserver.unobserve(entry.target);
                         }
                     });
-                    const countBadge = document.getElementById('fav-count');
-                    if (countBadge) {
-                        countBadge.textContent = data.total_favorites;
+                }, {threshold: 0.12, rootMargin: '0px 0px -24px 0px'});
+
+                revealTargets.forEach((element, index) => {
+                    element.setAttribute('data-reveal', '');
+                    if (element.getBoundingClientRect().top < window.innerHeight * 0.88) {
+                        element.classList.add('is-visible');
+                    } else {
+                        element.style.transitionDelay = `${Math.min(index % 4, 3) * 70}ms`;
+                        observer.observe(element);
+                    }
+                });
+            }
+        }
+
+        function getCookie(name) {
+            let cookieValue = null;
+            if (document.cookie && document.cookie !== '') {
+                const cookies = document.cookie.split(';');
+                for (let i = 0; i < cookies.length; i++) {
+                    const cookie = cookies[i].trim();
+                    if (cookie.substring(0, name.length + 1) === (name + '=')) {
+                        cookieValue = decodeURIComponent(cookie.substring(name.length + 1));
+                        break;
                     }
                 }
-            })
-            .catch(err => {
-                console.error(err);
-                window.location.href = `/favorites/toggle/${productId}/`;
+            }
+            return cookieValue;
+        }
+
+        const csrftoken = getCookie('csrftoken');
+
+        // Handle AJAX favorite toggling
+        document.querySelectorAll('.btn-fav').forEach(function (btn) {
+            btn.addEventListener('click', function (e) {
+                e.preventDefault();
+                e.stopPropagation();
+                const productId = this.getAttribute('data-product-id');
+                const url = `/favorites/toggle/${productId}/`;
+
+                fetch(url, {
+                    method: 'POST',
+                    headers: {
+                        'X-CSRFToken': csrftoken,
+                        'X-Requested-With': 'XMLHttpRequest',
+                        'Accept': 'application/json'
+                    }
+                })
+                    .then(res => res.json())
+                    .then(data => {
+                        if (data.success) {
+                            const allMatching = document.querySelectorAll(`.btn-fav[data-product-id="${productId}"]`);
+                            allMatching.forEach(b => {
+                                if (data.is_favorite) {
+                                    b.classList.add('active');
+                                    b.setAttribute('title', 'Премахни от любими');
+                                } else {
+                                    b.classList.remove('active');
+                                    b.setAttribute('title', 'Добави в любими');
+                                }
+                            });
+                            const countBadge = document.getElementById('fav-count');
+                            if (countBadge) {
+                                countBadge.textContent = data.total_favorites;
+                            }
+                        }
+                    })
+                    .catch(err => {
+                        console.error(err);
+                        window.location.href = `/favorites/toggle/${productId}/`;
+                    });
             });
         });
     });
-});
 </script>
+{% block extra_scripts %}{% endblock %}
 </body>
 </html>

@@ -1,22 +1,22 @@
+{% extends "base.html" %}
 {% load static %}
 
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+{% block extra_head %}
+<link rel="stylesheet" href="{% static 'auth/css/style.css' %}?v=2">
+<script>
+    /* Enable entrance motion before first paint; the safety timer guarantees content never stays hidden. */
+    (function () {
+        var d = document.documentElement;
+        if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+        d.classList.add('auth-motion');
+        setTimeout(function () { d.classList.add('auth-ready'); }, 2500);
+    })();
+</script>
+<script src="{% static 'auth/js/auth.js' %}?v=2" defer></script>
+{% endblock %}
 
-    <title>{% block title %}Mirela777 - Влизане в профил{% endblock %}</title>
-
-    <link rel="stylesheet" href="{% static 'auth/css/style.css' %}">
-</head>
-
-<body>
-
-    <main>
-        {% block content %}
-        {% endblock %}
-    </main>
-
-</body>
-</html>
+{% block content %}
+<section class="auth">
+    {% block auth_content %}{% endblock %}
+</section>
+{% endblock %}

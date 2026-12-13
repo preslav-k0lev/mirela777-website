@@ -5,18 +5,18 @@
     /* ─── ТОПЛА ПАЛИТРА ЗА НАЧАЛНАТА СТРАНИЦА (Debbuging / Preview) ─── */
     :root {
         /* Фонове: мек топъл лен, ванилия и крем */
-        --chalk: #FAF7F2;          /* топъл кремав фон */
+        --chalk: #FAF7F2; /* топъл кремав фон */
         --paper: #FFFFFF;
-        --sage: #F3ECE2;           /* топъл овесен/ленен цвят за Hero и секции */
-        --sage-deep: #D8C7B5;      /* топъл капучино кант */
-        --line: #EBE3D7;           /* топла бежова разделителна линия */
+        --sage: #F3ECE2; /* топъл овесен/ленен цвят за Hero и секции */
+        --sage-deep: #D8C7B5; /* топъл капучино кант */
+        --line: #EBE3D7; /* топла бежова разделителна линия */
 
         /* Текстове и тъмни акценти: дълбок топъл шоколад/еспресо вместо студено сиво */
-        --ink: #2C221E;            /* топъл тъмен шоколадов тон */
-        --muted: #7D7065;          /* меко топло сиво-кафяво */
+        --ink: #2C221E; /* топъл тъмен шоколадов тон */
+        --muted: #7D7065; /* меко топло сиво-кафяво */
 
         /* Акценти: топъл кехлибар / карамел / златист мед */
-        --brass: #C08244;          /* топъл наситен мед/карамел */
+        --brass: #C08244; /* топъл наситен мед/карамел */
     }
 
     body {
@@ -189,7 +189,7 @@
             </div>
             <div class="col">
                 <div class="value"><i class="bi bi-patch-check"></i>
-                    <div><strong>Висококачествени материи</strong><span>безопасни за кожата</span></div>
+                    <div><strong>30 години</strong><span>с опит в сферата</span></div>
                 </div>
             </div>
         </div>
@@ -206,7 +206,8 @@
         <div class="row g-3">
             <div class="col-lg-5">
                 {% if featured_category %}
-                <a href="{% url 'category_detail' featured_category.pk %}" class="cat-tile tall h-100 {% if featured_category.image %}has-image{% endif %}">
+                <a href="{% url 'category_detail' featured_category.pk %}"
+                   class="cat-tile tall h-100 {% if featured_category.image %}has-image{% endif %}">
                     {% if featured_category.image %}
                     <img src="{{ featured_category.image.url }}" alt="{{ featured_category.name }}" class="cat-tile-bg"
                          loading="lazy">
@@ -229,7 +230,8 @@
                 <div class="row g-3">
                     {% for category in other_categories %}
                     <div class="col-sm-6">
-                        <a href="{% url 'category_detail' category.pk %}" class="cat-tile {% if category.image %}has-image{% endif %}">
+                        <a href="{% url 'category_detail' category.pk %}"
+                           class="cat-tile {% if category.image %}has-image{% endif %}">
                             {% if category.image %}
                             <img src="{{ category.image.url }}" alt="{{ category.name }}" class="cat-tile-bg"
                                  loading="lazy">
@@ -272,8 +274,8 @@
             <div class="col">
                 <div class="product-card h-100 d-flex flex-column">
                     <div class="product-media position-relative">
-                        <button class="btn-fav {% if product.id in favorite_ids %}active{% endif %}" 
-                                data-product-id="{{ product.id }}" 
+                        <button class="btn-fav {% if product.id in favorite_ids %}active{% endif %}"
+                                data-product-id="{{ product.id }}"
                                 title="{% if product.id in favorite_ids %}Премахни от любими{% else %}Добави в любими{% endif %}"
                                 aria-label="Любими">
                             <i class="bi bi-heart"></i>
@@ -283,7 +285,8 @@
                             {% if img_url %}
                             <img src="{{ img_url }}" alt="{{ product.name }}" loading="lazy">
                             {% else %}
-                            <img src="https://placehold.co/400x400?text=Mirela+777" alt="{{ product.name }}" loading="lazy">
+                            <img src="https://placehold.co/400x400?text=Mirela+777" alt="{{ product.name }}"
+                                 loading="lazy">
                             {% endif %}
                             {% endwith %}
                         </a>
@@ -297,7 +300,8 @@
                             {% with product.get_min_price as price %}
                             {% if price %}<span class="price fs-5">{{ price }} €</span>{% endif %}
                             {% endwith %}
-                            <a href="{% url 'product_detail' product.slug %}" class="btn btn-mirela btn-detail w-100 mt-2">
+                            <a href="{% url 'product_detail' product.slug %}"
+                               class="btn btn-mirela btn-detail w-100 mt-2">
                                 Виж детайли
                             </a>
                         </div>

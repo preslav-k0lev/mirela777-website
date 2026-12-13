@@ -1,0 +1,22 @@
+{% comment %}
+Centered status card. Params: icon, eyebrow, title, text,
+primary_url / primary_text, secondary_url / secondary_text (optional).
+{% endcomment %}
+<div class="auth-solo">
+    <span class="auth-solo-mark" aria-hidden="true">777</span>
+    <div class="auth-solo-wrap">
+        <div class="auth-card auth-card--center" data-auth-reveal>
+            <div class="auth-status" aria-hidden="true">
+                <svg viewBox="0 0 80 80"><circle cx="40" cy="40" r="38"/></svg>
+                <i class="bi {{ icon }}"></i>
+            </div>
+            <p class="auth-eyebrow">{{ eyebrow }}</p>
+            <h1 class="auth-title">{{ title }}</h1>
+            <p class="auth-subtitle">{{ text }}</p>
+            <div class="auth-actions">
+                <a href="{{ primary_url }}" class="btn btn-mirela">{{ primary_text }}</a>
+                {% if secondary_url %}<a href="{{ secondary_url }}" class="btn btn-ghost">{{ secondary_text }}</a>{% endif %}
+            </div>
+        </div>
+    </div>
+</div>

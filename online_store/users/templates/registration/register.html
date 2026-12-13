@@ -1,92 +1,54 @@
 {% extends 'users/base.html' %}
 
-{% load static %}
+{% block title %}Регистрация – Mirela 777{% endblock %}
 
-{% block content %}
-<div class="auth-container">
-    <div class="auth-card">
+{% block auth_content %}
+<div class="auth-split">
+    {% include 'users/_visual.html' with variant='register' %}
 
-        <h1>Mirela777</h1>
+    <div class="auth-panel">
+        <div class="auth-panel-inner auth-panel-inner--wide">
+            {% include 'users/_tabs.html' with active='register' %}
 
-        <p class="subtitle">
-            Създай нов профил
-        </p>
-
-
-        <form method="POST">
-
-            {% csrf_token %}
-
-
-            <div class="input-group">
-                <label>Първо име</label>
-                <input type="text" name="first_name">
+            <div data-auth-reveal>
+                <p class="auth-eyebrow">Нов профил</p>
+                <h1 class="auth-title">Създайте профил</h1>
+                <p class="auth-subtitle">Регистрацията отнема по-малко от минута.</p>
             </div>
 
+            <form method="post" class="auth-form" novalidate>
+                {% csrf_token %}
 
-            <div class="input-group">
-                <label>Фамилно име</label>
-                <input type="text" name="last_name">
-            </div>
+                {% include 'users/_form_errors.html' %}
 
+                <div class="row gx-3">
+                    <div class="col-sm-6">
+                        {% include 'users/_field.html' with field=form.first_name %}
+                    </div>
+                    <div class="col-sm-6">
+                        {% include 'users/_field.html' with field=form.last_name %}
+                    </div>
+                </div>
 
-            <div class="input-group">
+                {% include 'users/_field.html' with field=form.username %}
+                {% include 'users/_field.html' with field=form.email %}
+                {% include 'users/_field.html' with field=form.password1 strength=True personal_rule=True %}
+                {% include 'users/_field.html' with field=form.password2 match=form.password1.id_for_label %}
 
-                <label>Потребителско име</label>
+                <div data-auth-reveal>
+                    <button type="submit" class="btn btn-mirela auth-submit">
+                        <span class="auth-submit-label">Създай профил <i class="bi bi-arrow-right" aria-hidden="true"></i></span>
+                    </button>
+                    <p class="auth-legal">
+                        Със създаването на профил приемате <a href="#">Общите условия</a> и <a href="#">Политиката за поверителност</a>.
+                    </p>
+                </div>
+            </form>
 
-                <input type="text" name="username">
-
-            </div>
-
-
-            <div class="input-group">
-
-                <label>Email</label>
-
-                <input type="email" name="email">
-            </div>
-
-            <p>Strong password!</p>
-
-            <div class="input-group">
-
-                <label>Парола</label>
-
-                <input type="password" name="password1">
-
-            </div>
-
-
-            <div class="input-group">
-
-                <label>Повтори парола</label>
-
-                <input type="password" name="password2">
-
-            </div>
-
-
-            <button>
-                Регистрация
-            </button>
-
-
-        </form>
-
-
-        <div class="switch">
-
-            Имаш профил?
-            <div class="switch">
-                Имаш профил? <a href="{% url 'login' %}">Влез тук</a>
-            </div>
-
+            <p class="auth-alt" data-auth-reveal>
+                Вече имате профил?<a href="{% url 'login' %}" class="link-more">Влезте тук</a>
+            </p>
         </div>
-
-
     </div>
-
 </div>
-
-
 {% endblock %}

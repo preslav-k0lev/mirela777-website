@@ -10,8 +10,7 @@
     <nav aria-label="breadcrumb">
         <ol class="breadcrumb">
             <li class="breadcrumb-item"><a href="/"><i class="bi bi-house-door me-1"></i>Начало</a></li>
-            <li class="breadcrumb-item"><a href="{% url 'category_detail' product.category.pk %}">{{
-                product.category.name }}</a></li>
+            <li class="breadcrumb-item"><a href="{% url 'category_detail' product.category.pk %}">{{ product.category.name }}</a></li>
             <li class="breadcrumb-item active" aria-current="page">{{ product.name }}</li>
         </ol>
     </nav>
@@ -110,8 +109,7 @@
                              onclick="selectVariant(this)">
                             <div>
                                 <span class="fw-semibold">{{ variant.size }}</span>
-                                <small class="text-muted d-block" style="font-size: 0.78rem;">SKU: {{ variant.sku
-                                    }}</small>
+                                <small class="text-muted d-block" style="font-size: 0.78rem;">SKU: {{ variant.sku }}</small>
                             </div>
                             <span class="variant-price fw-bold text-brass">{{ variant.price }} €</span>
                         </div>
@@ -133,11 +131,19 @@
                     </div>
 
                     <div class="flex-grow-1" style="min-width: 200px; padding-top: 24px;">
-                        <button type="submit"
-                                class="btn btn-mirela w-100 py-3 fs-6 d-flex align-items-center justify-content-center gap-2">
+                        {% if variants %}
+                        <button type="submit" id="addToCartBtn"
+                                class="btn btn-mirela w-100 py-3 fs-6 d-flex align-items-center justify-content-center gap-2"
+                                {% if not selected_variant or not selected_variant.is_in_stock %}disabled{% endif %}>
                             <i class="bi bi-bag-plus fs-5"></i>
-                            <span>Добави в количката</span>
+                            <span id="addToCartLabel">{% if selected_variant and selected_variant.is_in_stock %}Добави в количката{% else %}Изчерпан вариант{% endif %}</span>
                         </button>
+                        {% else %}
+                        <button type="button" disabled
+                                class="btn btn-mirela w-100 py-3 fs-6 opacity-50">
+                            Няма наличен вариант
+                        </button>
+                        {% endif %}
                     </div>
                 </div>
             </form>
@@ -277,6 +283,14 @@
         const variantImg = element.getAttribute('data-image');
         if (variantImg) {
             changeMainImage(variantImg);
+        }
+
+        const addBtn = document.getElementById('addToCartBtn');
+        const addLabel = document.getElementById('addToCartLabel');
+        if (addBtn && addLabel) {
+            const available = stock === 'В наличност';
+            addBtn.disabled = !available;
+            addLabel.textContent = available ? 'Добави в количката' : 'Изчерпан вариант';
         }
     }
 

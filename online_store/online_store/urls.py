@@ -24,6 +24,7 @@ urlpatterns = [
     path('', include('products.urls')),  # Началната страница ще е продуктите
     path('auth/', include('users.urls')),
     path('auth/', include('django.contrib.auth.urls')),
+    path('cart/', include('carts.urls')),
 ] + static(settings.MEDIA_URL, document_root=settings.MEDIA_ROOT)
 
 

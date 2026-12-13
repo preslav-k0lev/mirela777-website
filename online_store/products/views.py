@@ -1,15 +1,18 @@
-from django.shortcuts import render
-
-from .models import Product, Category
-
-
-import json
 from django.contrib import messages
 from django.db.models import Min
 from django.http import JsonResponse
 from django.shortcuts import get_object_or_404, redirect, render
-from django.views.decorators.http import require_POST
+from django.utils.http import url_has_allowed_host_and_scheme
 
+from carts.models import CartProductVariant
+from carts.utils import (
+    MAX_CART_ITEM_QTY,
+    get_cart_count,
+    get_or_create_user_cart,
+    get_sanitized_session_cart,
+    parse_int,
+    sync_session_cart_to_user,
+)
 from .models import Category, Favorite, Product, ProductVariant
 
 
@@ -180,41 +183,80 @@ def favorites_list(request):
     return render(request, 'products/favorites_list.html', context)
 
 
-@require_POST
-def add_to_cart(request):
-    variant_id = request.POST.get('variant_id')
-    quantity = int(request.POST.get('quantity', 1))
-    if quantity < 1:
-        quantity = 1
+def _safe_referer_or(request, fallback='/'):
+    referer = request.META.get('HTTP_REFERER', '')
+    if referer and url_has_allowed_host_and_scheme(
+        referer,
+        allowed_hosts={request.get_host()},
+        require_https=request.is_secure(),
+    ):
+        return referer
+    return fallback
 
-    variant = get_object_or_404(ProductVariant, pk=variant_id)
+
+def add_to_cart(request):
+    if request.method != 'POST':
+        return redirect(_safe_referer_or(request, '/'))
+
+    is_ajax = (
+        request.headers.get('x-requested-with') == 'XMLHttpRequest'
+        or 'application/json' in request.headers.get('Accept', '')
+    )
+
+    variant_id = parse_int(request.POST.get('variant_id'), minimum=1)
+    quantity = parse_int(
+        request.POST.get('quantity'),
+        default=1,
+        minimum=1,
+        maximum=MAX_CART_ITEM_QTY,
+    )
+
+    variant = (
+        ProductVariant.objects.select_related('product')
+        .filter(pk=variant_id, product__is_active=True)
+        .first()
+        if variant_id
+        else None
+    )
+    if variant is None:
+        error_msg = 'Моля, изберете валиден размер на продукта.'
+        if is_ajax:
+            return JsonResponse({'success': False, 'message': error_msg}, status=400)
+        messages.error(request, error_msg)
+        return redirect(_safe_referer_or(request, '/'))
+
+    if not variant.is_in_stock:
+        error_msg = f'"{variant.product.name} ({variant.size})" в момента е изчерпан.'
+        if is_ajax:
+            return JsonResponse({'success': False, 'message': error_msg}, status=400)
+        messages.error(request, error_msg)
+        return redirect(_safe_referer_or(request, '/'))
 
     if request.user.is_authenticated:
-        from carts.models import Cart, CartProductVariant
-        cart, _ = Cart.objects.get_or_create(user=request.user)
+        cart = sync_session_cart_to_user(request) or get_or_create_user_cart(request.user)
         item, created = CartProductVariant.objects.get_or_create(
-            cart=cart, product_variant=variant,
-            defaults={'quantity': quantity}
+            cart=cart,
+            product_variant=variant,
+            defaults={'quantity': quantity},
         )
         if not created:
-            item.quantity += quantity
-            item.save()
-        total_items = sum(cart.cart_items.values_list('quantity', flat=True))
+            item.quantity = min(MAX_CART_ITEM_QTY, item.quantity + quantity)
+            item.save(update_fields=['quantity'])
     else:
-        cart = request.session.get('cart', {})
-        str_id = str(variant_id)
-        cart[str_id] = cart.get(str_id, 0) + quantity
+        cart = get_sanitized_session_cart(request.session)
+        str_id = str(variant.pk)
+        cart[str_id] = min(MAX_CART_ITEM_QTY, cart.get(str_id, 0) + quantity)
         request.session['cart'] = cart
         request.session.modified = True
-        total_items = sum(cart.values())
 
-    if request.headers.get('x-requested-with') == 'XMLHttpRequest':
+    total_items = get_cart_count(request)
+    success_msg = f'"{variant.product.name} ({variant.size})" беше добавен в количката.'
+    if is_ajax:
         return JsonResponse({
             'success': True,
-            'message': f'"{variant.product.name} ({variant.size})" беше добавен в количката.',
+            'message': success_msg,
             'total_cart_items': total_items,
         })
 
-    messages.success(request, f'"{variant.product.name} ({variant.size})" беше добавен в количката.')
-    next_url = request.META.get('HTTP_REFERER') or '/'
-    return redirect(next_url)
+    messages.success(request, success_msg)
+    return redirect(_safe_referer_or(request, '/'))

@@ -1,0 +1,138 @@
+{% extends "base.html" %}
+{% block title %}Количка – Mirela 777{% endblock %}
+{% block content %}
+<section class="section">
+  <div class="container">
+    <nav aria-label="breadcrumb">
+      <ol class="breadcrumb">
+        <li class="breadcrumb-item"><a href="/"><i class="bi bi-house-door me-1"></i>Начало</a></li>
+        <li class="breadcrumb-item active" aria-current="page">Количка</li>
+      </ol>
+    </nav>
+
+    <div class="section-head">
+      <div>
+        <p class="text-uppercase small mb-2" style="color:var(--brass);letter-spacing:.12em">Вашият избор</p>
+        <h1 class="mb-0">Количка</h1>
+      </div>
+      <span class="badge bg-white text-dark border px-3 py-2 fs-6">
+        {{ total_quantity }} {% if total_quantity == 1 %}артикул{% else %}артикула{% endif %}
+      </span>
+    </div>
+
+    {% if items %}
+    <div class="row g-5">
+      <div class="col-lg-8">
+        {% for item in items %}
+        <article class="d-flex flex-column flex-sm-row gap-3 gap-md-4 py-4 border-bottom" style="border-color:var(--line)!important">
+          <a href="{% url 'product_detail' item.variant.product.slug %}" class="flex-shrink-0 overflow-hidden border" style="width:110px;height:135px;background:var(--sage);border-color:var(--line)!important;border-radius:2px">
+            {% with img_url=item.variant.get_image|default:item.variant.product.get_main_image %}
+            {% if img_url %}
+            <img src="{{ img_url }}" alt="{{ item.variant.product.name }}" class="w-100 h-100" style="object-fit:cover">
+            {% else %}
+            <img src="https://placehold.co/300x380?text=Mirela+777" alt="{{ item.variant.product.name }}" class="w-100 h-100" style="object-fit:cover">
+            {% endif %}
+            {% endwith %}
+          </a>
+          <div class="flex-grow-1 d-flex flex-column justify-content-between">
+            <div>
+              <div class="d-flex justify-content-between align-items-start gap-2">
+                <a class="text-decoration-none" href="{% url 'product_detail' item.variant.product.slug %}">
+                  <h3 class="h4 mb-1">{{ item.variant.product.name }}</h3>
+                </a>
+                <strong class="fs-5 text-nowrap" style="color:var(--brass)">{{ item.line_total|floatformat:2 }} €</strong>
+              </div>
+              <p class="text-muted small mb-1">Размер: {{ item.variant.size }}</p>
+              <p class="text-muted small mb-3">Единична цена: {{ item.unit_price|floatformat:2 }} €</p>
+            </div>
+
+            <div class="d-flex justify-content-between align-items-center flex-wrap gap-3">
+              <form method="post" action="{% url 'cart_update' item.id %}" class="d-flex align-items-center gap-2">
+                {% csrf_token %}
+                <label class="small text-muted mb-0" for="qty-{{ item.id }}">Количество</label>
+                <input id="qty-{{ item.id }}" class="form-control" style="width:78px;min-height:42px;border-radius:2px;border-color:var(--sage-deep)" type="number" name="quantity" value="{{ item.quantity }}" min="1" max="99" required>
+                <button class="btn btn-ghost py-2 px-3" type="submit">Обнови</button>
+              </form>
+
+              <form method="post" action="{% url 'cart_remove' item.id %}">
+                {% csrf_token %}
+                <button class="btn btn-link text-decoration-none text-muted p-0 small" type="submit">
+                  <i class="bi bi-trash3 me-1"></i>Премахни
+                </button>
+              </form>
+            </div>
+          </div>
+        </article>
+        {% endfor %}
+      </div>
+
+      <aside class="col-lg-4">
+        <div class="p-4" style="background:var(--paper);border:1px solid var(--line);border-radius:2px;position:sticky;top:110px">
+          <h2 class="h3 mb-4">Обобщение</h2>
+          <div class="d-flex justify-content-between mb-3">
+            <span>Междинна сума</span>
+            <strong>{{ subtotal|floatformat:2 }} €</strong>
+          </div>
+
+          {% if remaining_for_free_shipping > 0 %}
+          <div class="p-3 mb-3 small" style="background:var(--sage);border:1px solid var(--line);border-radius:2px">
+            <i class="bi bi-truck me-1" style="color:var(--brass)"></i>
+            Добавете още <strong>{{ remaining_for_free_shipping|floatformat:2 }} €</strong> за безплатна доставка.
+          </div>
+          {% else %}
+          <div class="p-3 mb-3 small" style="background:var(--sage);border:1px solid var(--line);border-radius:2px">
+            <i class="bi bi-check2-circle text-success me-1"></i>
+            Постигнахте <strong>безплатна доставка</strong>!
+          </div>
+          {% endif %}
+
+          <p class="small text-muted">Доставката се уточнява при завършване на поръчката.</p>
+          <hr style="border-color:var(--line)">
+          <div class="d-flex justify-content-between mb-4">
+            <strong>Общо</strong>
+            <strong class="fs-5">{{ subtotal|floatformat:2 }} €</strong>
+          </div>
+
+          <button type="button" class="btn btn-mirela w-100" data-bs-toggle="modal" data-bs-target="#checkoutInfoModal">
+            Продължи към поръчка
+          </button>
+          <a href="{% url 'products' %}" class="link-more d-inline-block mt-3 small">Продължи с пазаруването</a>
+        </div>
+      </aside>
+    </div>
+    {% else %}
+    <div class="text-center py-5 px-3" style="background:var(--paper);border:1px solid var(--line);border-radius:2px">
+      <i class="bi bi-bag fs-1" style="color:var(--brass)"></i>
+      <h2 class="h3 mt-3">Количката ви е празна</h2>
+      <p class="text-muted mx-auto" style="max-width:42ch">Изберете любимото си спално бельо и то ще ви чака тук.</p>
+      <a href="{% url 'products' %}" class="btn btn-mirela mt-2">Разгледай продуктите</a>
+    </div>
+    {% endif %}
+  </div>
+</section>
+
+{% if items %}
+<div class="modal fade" id="checkoutInfoModal" tabindex="-1" aria-labelledby="checkoutInfoModalLabel" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content" style="border-radius:2px;border:1px solid var(--line);background:var(--paper)">
+      <div class="modal-header border-bottom" style="border-color:var(--line)!important">
+        <h3 class="modal-title h4" id="checkoutInfoModalLabel">Завършване на поръчка</h3>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Затвори"></button>
+      </div>
+      <div class="modal-body">
+        <p class="mb-3">Общата стойност на избраните артикули е <strong>{{ subtotal|floatformat:2 }} €</strong>.</p>
+        <p class="text-muted small mb-3">Онлайн плащането и автоматичното завършване на поръчка се подготвят. За бърза поръчка с наложен платеж и доставка до офис или адрес можете да се свържете директно с нас:</p>
+        <ul class="list-unstyled small mb-0 d-flex flex-column gap-2">
+          <li><i class="bi bi-telephone me-2" style="color:var(--brass)"></i><strong>+359 887 319 853</strong></li>
+          <li><i class="bi bi-telephone me-2" style="color:var(--brass)"></i><strong>+359 888 804 009</strong></li>
+          <li><i class="bi bi-envelope me-2" style="color:var(--brass)"></i><strong>office@mirela-bg.eu</strong></li>
+        </ul>
+      </div>
+      <div class="modal-footer border-top" style="border-color:var(--line)!important">
+        <button type="button" class="btn btn-ghost py-2 px-4" data-bs-dismiss="modal">Затвори</button>
+      </div>
+    </div>
+  </div>
+</div>
+{% endif %}
+{% endblock %}

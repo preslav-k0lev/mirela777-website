@@ -1,4 +1,5 @@
-from .models import Category, Favorite, SiteSettings
+from carts.utils import get_cart_count
+from .models import Category, Favorite, Product, SiteSettings
 
 
 def site_settings(request):
@@ -6,25 +7,34 @@ def site_settings(request):
 
 
 def store_context(request):
-    favorite_ids = set()
+    raw_session_favs = request.session.get('favorites', [])
+    if not isinstance(raw_session_favs, list):
+        raw_session_favs = []
+    session_ids = {
+        int(pid) for pid in raw_session_favs if str(pid).isdigit()
+    }
 
     if request.user.is_authenticated:
         db_ids = set(request.user.favorites.values_list('product_id', flat=True))
-        session_ids = set(request.session.get('favorites', []))
 
-        # Sync session favorites to database if user just logged in
+        # Sync only valid active session favorites to database after login.
         new_ids = session_ids - db_ids
-        for pid in new_ids:
-            Favorite.objects.get_or_create(user=request.user, product_id=pid)
+        if new_ids:
+            valid_new_ids = set(
+                Product.objects.filter(pk__in=new_ids, is_active=True).values_list('pk', flat=True)
+            )
+            for pid in valid_new_ids:
+                Favorite.objects.get_or_create(user=request.user, product_id=pid)
+            db_ids |= valid_new_ids
 
-        favorite_ids = db_ids | session_ids
+        favorite_ids = db_ids
         request.session['favorites'] = list(favorite_ids)
     else:
-        favorite_ids = set(request.session.get('favorites', []))
+        favorite_ids = session_ids
 
     return {
         'favorite_ids': favorite_ids,
         'favorites_count': len(favorite_ids),
+        'cart_count': get_cart_count(request),
         'nav_categories': Category.objects.all(),
     }
-

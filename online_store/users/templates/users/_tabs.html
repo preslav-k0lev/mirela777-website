@@ -1,0 +1,8 @@
+{% comment %}Login / register switcher. Param: active ("login" | "register").{% endcomment %}
+<nav class="auth-tabs" aria-label="Вход или регистрация" data-auth-reveal>
+    <a href="{% url 'login' %}{% if request.GET.next %}?next={{ request.GET.next|urlencode }}{% endif %}"
+       class="auth-tab{% if active == 'login' %} is-active{% endif %}"{% if active == 'login' %} aria-current="page"{% endif %}>Вход</a>
+    <a href="{% url 'register' %}{% if request.GET.next %}?next={{ request.GET.next|urlencode }}{% endif %}"
+       class="auth-tab{% if active == 'register' %} is-active{% endif %}"{% if active == 'register' %} aria-current="page"{% endif %}>Регистрация</a>
+    <span class="auth-tabs-indicator" aria-hidden="true"></span>
+</nav>

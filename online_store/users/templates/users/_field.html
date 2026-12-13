@@ -1,0 +1,50 @@
+{% comment %}
+Renders a single auth form field.
+Params: field (required), strength (bool), personal_rule (bool), match (id of the field to compare with),
+        aside_url / aside_text (small link next to the label).
+{% endcomment %}
+<div class="auth-field{% if field.errors %} has-server-error{% endif %}" data-auth-reveal{% if strength %} data-strength{% endif %}{% if match %} data-match="{{ match }}"{% endif %}>
+    <div class="auth-label-row">
+        <label class="auth-label" for="{{ field.id_for_label }}">{{ field.label }}{% if field.field.required %}<span class="auth-req" aria-hidden="true">*</span>{% endif %}</label>
+        {% if aside_url %}<a href="{{ aside_url }}" class="auth-link-sm">{{ aside_text }}</a>{% endif %}
+    </div>
+
+    <div class="auth-control{% if field.field.widget.input_type == 'password' %} auth-control--password{% endif %}">
+        {{ field }}
+        {% if field.field.widget.input_type == 'password' %}
+        <button type="button"
+                class="password-toggle"
+                data-password-toggle="{{ field.id_for_label }}"
+                aria-controls="{{ field.id_for_label }}"
+                aria-pressed="false"
+                aria-label="Покажи паролата">
+            <i class="bi bi-eye" aria-hidden="true"></i>
+        </button>
+        {% endif %}
+    </div>
+
+    {% if field.field.widget.input_type == 'password' %}
+    <p class="auth-caps" aria-live="polite"><i class="bi bi-capslock" aria-hidden="true"></i><span></span></p>
+    {% endif %}
+
+    {% if strength %}
+    <div class="auth-strength" data-score="0" aria-hidden="true">
+        <div class="auth-strength-bar"><span></span><span></span><span></span><span></span></div>
+        <span class="auth-strength-label">&nbsp;</span>
+    </div>
+    <ul class="auth-rules" id="{{ field.id_for_label }}_rules">
+        <li data-rule="length"><i class="bi bi-circle" aria-hidden="true"></i>Поне 8 символа</li>
+        <li data-rule="numeric"><i class="bi bi-circle" aria-hidden="true"></i>Не само цифри</li>
+        {% if personal_rule %}
+        <li data-rule="personal"><i class="bi bi-circle" aria-hidden="true"></i>Да не съдържа името или имейла ви</li>
+        {% endif %}
+    </ul>
+    {% endif %}
+
+    {% if match %}<p class="auth-match" aria-live="polite"></p>{% endif %}
+
+    <div class="auth-field-error" id="{{ field.id_for_label }}_error"{% if not field.errors %} hidden{% endif %}>
+        <i class="bi bi-exclamation-circle" aria-hidden="true"></i>
+        <div class="auth-field-error-text">{% for error in field.errors %}<span>{{ error }}</span>{% endfor %}</div>
+    </div>
+</div>

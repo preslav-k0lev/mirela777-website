@@ -1,74 +1,45 @@
 {% extends 'users/base.html' %}
 
-{% block title %}
+{% block title %}Вход – Mirela 777{% endblock %}
 
-Login
+{% block auth_content %}
+<div class="auth-split">
+    {% include 'users/_visual.html' with variant='login' %}
 
-{% endblock %}
+    <div class="auth-panel">
+        <div class="auth-panel-inner">
+            {% include 'users/_tabs.html' with active='login' %}
 
-
-{% block content %}
-
-<div class="auth-container">
-
-    <div class="auth-card">
-
-        <h1>Mirela777</h1>
-        <p class="subtitle">
-            Влез в своя профил
-        </p>
-
-
-        <form method="POST">
-
-            {% csrf_token %}
-            {{ form.non_field_errors }}
-
-            <div class="input-group">
-                <label>Имейл</label>
-                <input
-                        type="email"
-                        name="username"
-                        placeholder="example@email.com">
+            <div data-auth-reveal>
+                <p class="auth-eyebrow">Добре дошли отново</p>
+                <h1 class="auth-title">Вход в профила</h1>
+                <p class="auth-subtitle">Влезте с имейла и паролата си, за да видите любимите си продукти и количката.</p>
             </div>
 
+            <form method="post" class="auth-form" novalidate>
+                {% csrf_token %}
+                {% if request.GET.next %}
+                <input type="hidden" name="next" value="{{ request.GET.next }}">
+                {% endif %}
 
-            <div class="input-group">
+                {% include 'users/_form_errors.html' %}
 
-                <label>Парола</label>
+                {% include 'users/_field.html' with field=form.username %}
 
-                <input
-                        type="password"
-                        name="password"
-                        placeholder="••••••••">
+                {% url 'password_reset' as reset_url %}
+                {% include 'users/_field.html' with field=form.password aside_url=reset_url aside_text='Забравена парола?' %}
 
-            </div>
+                <div data-auth-reveal>
+                    <button type="submit" class="btn btn-mirela auth-submit">
+                        <span class="auth-submit-label">Влез в профила <i class="bi bi-arrow-right" aria-hidden="true"></i></span>
+                    </button>
+                </div>
+            </form>
 
-
-            <button type="submit">
-                Вход
-            </button>
-
-        </form>
-
-
-        <div class="switch">
-
-            Нямаш профил?
-            <div class="switch">
-                Нямаш профил? <a href="{% url 'register' %}">Регистрирай се тук</a>
-            </div>
-
+            <p class="auth-alt" data-auth-reveal>
+                Нямате профил?<a href="{% url 'register' %}" class="link-more">Създайте за минута</a>
+            </p>
         </div>
-
-
-        <div>
-            <p><a href="{% url 'password_reset'%}">Забравена парола?</a></p>
-        </div>
-
     </div>
-
 </div>
-
-
 {% endblock %}
