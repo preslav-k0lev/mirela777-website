@@ -879,9 +879,7 @@
                 <h4>Помощ</h4>
                 <ul>
                     <li><a href="#">Доставка и плащане</a></li>
-                    <li><a href="#">Връщане и замяна</a></li>
                     <li><a href="#">Размери и ръководство</a></li>
-                    <li><a href="#">Грижа за бельото</a></li>
                     <li><a href="#">Често задавани въпроси</a></li>
                 </ul>
             </div>
@@ -898,7 +896,8 @@
         </div>
         <div class="footer-bottom d-flex justify-content-between flex-wrap gap-2">
             <span>&copy; 2026 Mirela 777. Всички права запазени.</span>
-            <span><a href="#">Общи условия</a> &nbsp;·&nbsp; <a href="#">Поверителност</a></span>
+            <span><a href="{% url 'general_conditions' %}">Общи условия</a> &nbsp;·&nbsp; <a
+                    href="{% url 'privacy_policy' %}">Поверителност</a></span>
         </div>
     </div>
 </footer>
