@@ -1,9 +1,3 @@
-from django.contrib import messages
-from django.db.models import Min
-from django.http import JsonResponse
-from django.shortcuts import get_object_or_404, redirect, render
-from django.utils.http import url_has_allowed_host_and_scheme
-
 from carts.models import CartProductVariant
 from carts.utils import (
     MAX_CART_ITEM_QTY,
@@ -13,6 +7,12 @@ from carts.utils import (
     parse_int,
     sync_session_cart_to_user,
 )
+from django.contrib import messages
+from django.db.models import Min
+from django.http import JsonResponse
+from django.shortcuts import get_object_or_404, redirect, render
+from django.utils.http import url_has_allowed_host_and_scheme
+
 from .models import Category, Favorite, Product, ProductVariant
 
 
@@ -181,6 +181,9 @@ def favorites_list(request):
         'favorite_products': favorite_products,
     }
     return render(request, 'products/favorites_list.html', context)
+
+def textiles_guide(request):
+    return render(request, 'products/textiles_guide.html')
 
 
 def _safe_referer_or(request, fallback='/'):

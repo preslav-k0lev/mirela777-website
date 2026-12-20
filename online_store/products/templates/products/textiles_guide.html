@@ -1,0 +1,54 @@
+{% extends "base.html" %}
+
+{% block title %}Ръководство за тъканите – Mirela 777{% endblock %}
+
+{% block content %}
+<section class="section">
+    <div class="container">
+        <nav aria-label="breadcrumb">
+            <ol class="breadcrumb">
+                <li class="breadcrumb-item"><a href="/"><i class="bi bi-house-door me-1"></i>Начало</a></li>
+                <li class="breadcrumb-item active" aria-current="page">Ръководство за тъканите</li>
+            </ol>
+        </nav>
+
+        <div class="section-head justify-content-center text-center">
+            <div>
+                <h1>Ръководство за тъканите</h1>
+            </div>
+
+
+            {% if favorite_products %}<span class="badge bg-white text-dark border px-3 py-2 fs-6">
+                {{ favorite_products|length }} запазени
+            </span>
+            {% endif %}
+        </div>
+
+        <div class="material-buttons d-flex gap-10">
+            <button type="button" class="btn btn-material-cotton" data-target="cotton">Хасе Памук</button>
+            <button type="button" class="btn btn-material-cotton-renforcе" data-target="renforce">Ранфорс памук</button>
+            <button type="button" class="btn btn-material-cotton-sateen active" data-target="sateen">Памучен сатен
+            </button>
+        </div>
+        <div class="material-panels mt-3">
+            <div id="cotton" class="material-panel d-none">Съдържание за памук...</div>
+            <div id="renforce" class="material-panel d-none">Съдържание за ранфорс...</div>
+            <div id="sateen" class="material-panel">
+                <p><strong>Луксозен вид, копринена мекота и усещане за 5-звезден хотел.</strong></p>
+                <ul>
+                    <li><strong>Усещане:</strong> Изключително гладък, деликатен и с лек, естествен блясък.</li>
+                    <li><strong>Предимства:</strong> Изработен от 100% висококачествен памук със сатенена плетка – не се
+                        хлъзга като изкуствения сатен, а остава дишащ и комфортен.
+                    </li>
+                    <li><strong>Издръжливост:</strong> Висока плътност на нишките, устойчив на износване и лесен за
+                        гладене.
+                    </li>
+                    <li><strong>Подходящ за:</strong> Ценители на елегантността, по-хладното усещане през лятото и
+                        топлината през зимата.
+                    </li>
+                </ul>
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}
