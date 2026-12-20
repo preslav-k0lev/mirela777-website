@@ -76,7 +76,11 @@
             <!-- PRICE -->
             <div class="d-flex align-items-baseline gap-3 my-3">
                 <span class="fs-2 fw-bold text-brass" id="displayPrice">
-                    {{ selected_variant.price|default:product.get_min_price }} €
+                    {% if selected_variant and selected_variant.is_custom_size and selected_variant.price_per_sqm %}
+                        {% if selected_variant.price > 0 %}{{ selected_variant.price }} € + {% endif %}{{ selected_variant.price_per_sqm }} €/м²
+                    {% else %}
+                        {{ selected_variant.price|default:product.get_min_price }} €
+                    {% endif %}
                 </span>
                 <span class="text-muted small">с включено ДДС</span>
             </div>
@@ -86,36 +90,161 @@
             <!-- FORM FOR VARIANT SELECTION & ADD TO CART -->
             <form method="post" action="{% url 'add_to_cart' %}" id="orderForm">
                 {% csrf_token %}
-                <input type="hidden" name="variant_id" id="selectedVariantId" value="{{ selected_variant.id }}">
 
                 <!-- SIZE / VARIANT SELECTOR -->
                 {% if variants %}
-                <div class="mb-4">
-                    <label class="form-label fw-bold d-flex justify-content-between">
+                <fieldset class="mb-4">
+                    <legend class="form-label fw-bold d-flex justify-content-between align-items-center w-100 fs-6 mb-2">
                         <span>Избери размер (Product Variant):</span>
-                        <span class="text-muted small">Наличност: <span id="displayStock">{% if selected_variant.is_in_stock %}В наличност ({{ selected_variant.quantity }} бр.){% else %}Изчерпан{% endif %}</span></span>
-                    </label>
+                        <span class="text-muted small fw-normal">Наличност: <span id="displayStock">{% if selected_variant.is_custom_size %}По поръчка{% elif selected_variant.is_in_stock %}В наличност ({{ selected_variant.quantity }} бр.){% else %}Изчерпан{% endif %}</span></span>
+                    </legend>
                     <div class="d-flex flex-column gap-2" id="variantButtons">
                         {% for variant in variants %}
-                        <div class="variant-btn {% if selected_variant.id == variant.id %}active{% endif %}"
-                             data-variant-id="{{ variant.id }}"
-                             data-sku="{{ variant.sku }}"
-                             data-price="{{ variant.price }}"
-                             data-quantity="{{ variant.quantity }}"
-                             data-stock="{{ variant.is_in_stock|yesno:'В наличност,Изчерпан' }}"
-                             data-dimensions="{{ variant.dimensions|default:'Стандартни' }}"
-                             data-weight="{{ variant.weight|default:'--' }}"
-                             data-image="{% if variant.image %}{{ variant.image.url }}{% endif %}"
-                             onclick="selectVariant(this)">
-                            <div>
-                                <span class="fw-semibold">{{ variant.size }}</span>
-                                <small class="text-muted d-block" style="font-size: 0.78rem;">SKU: {{ variant.sku }}</small>
-                            </div>
-                            <span class="variant-price fw-bold text-brass">{{ variant.price }} €</span>
-                        </div>
+                        <label class="variant-btn {% if selected_variant.id == variant.id %}active{% endif %}"
+                               for="variant-radio-{{ variant.id }}">
+                            <span class="d-flex align-items-center gap-3">
+                                <input class="variant-radio"
+                                       type="radio"
+                                       name="variant_id"
+                                       id="variant-radio-{{ variant.id }}"
+                                       value="{{ variant.id }}"
+                                       {% if selected_variant.id == variant.id %}checked{% endif %}
+                                       data-variant-id="{{ variant.id }}"
+                                       data-sku="{{ variant.sku }}"
+                                       data-price="{{ variant.price }}"
+                                       data-price-per-sqm="{{ variant.price_per_sqm|default:'' }}"
+                                       data-is-custom="{{ variant.is_custom_size|yesno:'true,false' }}"
+                                       data-quantity="{{ variant.quantity }}"
+                                       data-stock="{% if variant.is_custom_size %}По поръчка{% else %}{{ variant.is_in_stock|yesno:'В наличност,Изчерпан' }}{% endif %}"
+                                       data-dimensions="{% if variant.is_custom_size %}По индивидуален размер{% else %}{{ variant.dimensions|default:'Стандартни' }}{% endif %}"
+                                       data-weight="{{ variant.weight|default:'--' }}"
+                                       data-image="{% if variant.image %}{{ variant.image.url }}{% endif %}">
+                                <span>
+                                    <span class="fw-semibold d-block">{{ variant.size }}</span>
+                                    {% if variant.is_custom_size %}
+                                    <small class="text-muted d-block" style="font-size: 0.78rem;">Въведете ваши размери в см</small>
+                                    {% else %}
+                                    <small class="text-muted d-block" style="font-size: 0.78rem;">SKU: {{ variant.sku }}</small>
+                                    {% endif %}
+                                </span>
+                            </span>
+                            <span class="variant-price fw-bold text-brass text-nowrap">
+                                {% if variant.is_custom_size and variant.price_per_sqm %}
+                                    {{ variant.price_per_sqm }} €/м²
+                                {% else %}
+                                    {{ variant.price }} €
+                                {% endif %}
+                            </span>
+                        </label>
                         {% endfor %}
                     </div>
-                </div>
+
+                    <!-- CUSTOM SIZE DIMENSIONS PANEL -->
+                    <div id="customSizePanel"
+                         class="custom-size-panel"
+                         {% if not selected_variant or not selected_variant.is_custom_size %}hidden{% endif %}>
+                        <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-3">
+                            <h2 class="h5 mb-0">Въведете размери за ушиване (в см)</h2>
+                            <span class="small text-muted">Минимум един елемент</span>
+                        </div>
+
+                        <div id="customSizeError" class="alert alert-danger py-2 px-3 small mb-3" role="alert" hidden></div>
+
+                        <div class="row g-3">
+                            <!-- Долен чаршаф -->
+                            <div class="col-12">
+                                <div class="fw-semibold small mb-1">Долен чаршаф (см)</div>
+                                <div class="row g-2">
+                                    <div class="col-6">
+                                        <label for="sheetWidth" class="form-label small text-muted mb-1">Ширина (см)</label>
+                                        <input type="number" class="form-control custom-dim-input" id="sheetWidth"
+                                               name="sheet_width" min="50" max="400" step="1" inputmode="numeric"
+                                               placeholder="напр. 200">
+                                    </div>
+                                    <div class="col-6">
+                                        <label for="sheetLength" class="form-label small text-muted mb-1">Дължина (см)</label>
+                                        <input type="number" class="form-control custom-dim-input" id="sheetLength"
+                                               name="sheet_length" min="50" max="400" step="1" inputmode="numeric"
+                                               placeholder="напр. 240">
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Плик за завивка -->
+                            <div class="col-12">
+                                <div class="fw-semibold small mb-1">Плик за завивка (см)</div>
+                                <div class="row g-2">
+                                    <div class="col-6">
+                                        <label for="duvetWidth" class="form-label small text-muted mb-1">Ширина (см)</label>
+                                        <input type="number" class="form-control custom-dim-input" id="duvetWidth"
+                                               name="duvet_width" min="50" max="400" step="1" inputmode="numeric"
+                                               placeholder="напр. 200">
+                                    </div>
+                                    <div class="col-6">
+                                        <label for="duvetLength" class="form-label small text-muted mb-1">Дължина (см)</label>
+                                        <input type="number" class="form-control custom-dim-input" id="duvetLength"
+                                               name="duvet_length" min="50" max="400" step="1" inputmode="numeric"
+                                               placeholder="напр. 220">
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Калъфки за възглавници -->
+                            <div class="col-12">
+                                <div class="fw-semibold small mb-1">Калъфки за възглавници</div>
+                                <div class="row g-2">
+                                    <div class="col-4">
+                                        <label for="pillowCount" class="form-label small text-muted mb-1">Брой</label>
+                                        <input type="number" class="form-control custom-dim-input" id="pillowCount"
+                                               name="pillowcase_count" min="0" max="10" step="1" inputmode="numeric"
+                                               data-default-count="{% if product.pillow_cases > 0 %}{{ product.pillow_cases }}{% else %}2{% endif %}"
+                                               placeholder="{% if product.pillow_cases > 0 %}{{ product.pillow_cases }}{% else %}2{% endif %}">
+                                    </div>
+                                    <div class="col-4">
+                                        <label for="pillowWidth" class="form-label small text-muted mb-1">Ширина (см)</label>
+                                        <input type="number" class="form-control custom-dim-input" id="pillowWidth"
+                                               name="pillowcase_width" min="20" max="150" step="1" inputmode="numeric"
+                                               placeholder="напр. 50">
+                                    </div>
+                                    <div class="col-4">
+                                        <label for="pillowLength" class="form-label small text-muted mb-1">Дължина (см)</label>
+                                        <input type="number" class="form-control custom-dim-input" id="pillowLength"
+                                               name="pillowcase_length" min="20" max="150" step="1" inputmode="numeric"
+                                               placeholder="напр. 70">
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Бележка -->
+                            <div class="col-12">
+                                <label for="customNote" class="form-label small fw-semibold mb-1">Бележка (по желание)</label>
+                                <textarea class="form-control" id="customNote" name="custom_note" rows="2"
+                                          maxlength="300"
+                                          placeholder="Напр. долен чаршаф с ластик (височина на матрака 25 см), закопчаване с цип и др."></textarea>
+                            </div>
+                        </div>
+
+                        <!-- Live Price Breakdown -->
+                        <div class="mt-3 p-3 rounded-1 border" style="background: var(--sage); border-color: var(--line) !important;"
+                             aria-live="polite" id="customPriceSummary">
+                            <div class="d-flex justify-content-between align-items-center small">
+                                <span class="text-muted">Обща площ плат:</span>
+                                <strong id="customAreaDisplay">0.00 м²</strong>
+                            </div>
+                            <div class="d-flex justify-content-between align-items-center small mt-1" id="customRateRow">
+                                <span class="text-muted">Калкулация:</span>
+                                <span id="customBreakdownText">Въведете размери за изчисление</span>
+                            </div>
+                            <div class="d-flex justify-content-between align-items-center mt-2 pt-2 border-top" style="border-color: var(--line) !important;">
+                                <span class="fw-semibold">Изчислена цена:</span>
+                                <strong class="fs-5 text-brass" id="customCalculatedPrice">-- €</strong>
+                            </div>
+                            <small class="text-muted d-block mt-1" style="font-size: 0.76rem;">
+                                Площта включва двата слоя плат (лице и гръб) за плика за завивка и калъфките.
+                            </small>
+                        </div>
+                    </div>
+                </fieldset>
                 {% endif %}
 
                 <!-- QUANTITY & ADD TO CART BUTTONS -->
@@ -263,24 +392,203 @@
         if (thumbElement) thumbElement.classList.add('active');
     }
 
-    function selectVariant(element) {
+    function getSelectedVariantRadio() {
+        return document.querySelector('input[name="variant_id"]:checked');
+    }
+
+    function parseOptionalPositiveInt(inputEl) {
+        const raw = (inputEl.value || '').trim();
+        if (raw === '') return null;
+        const parsed = Number(raw);
+        if (!Number.isInteger(parsed)) return NaN;
+        return parsed;
+    }
+
+    function computeCustomSizeState(radio) {
+        const sheetW = parseOptionalPositiveInt(document.getElementById('sheetWidth'));
+        const sheetL = parseOptionalPositiveInt(document.getElementById('sheetLength'));
+        const duvetW = parseOptionalPositiveInt(document.getElementById('duvetWidth'));
+        const duvetL = parseOptionalPositiveInt(document.getElementById('duvetLength'));
+        const pillowCountRaw = parseOptionalPositiveInt(document.getElementById('pillowCount'));
+        const pillowCount = pillowCountRaw === null ? 0 : pillowCountRaw;
+        const pillowW = parseOptionalPositiveInt(document.getElementById('pillowWidth'));
+        const pillowL = parseOptionalPositiveInt(document.getElementById('pillowLength'));
+
+        let area = 0;
+        if (sheetW && sheetL && sheetW >= 50 && sheetW <= 400 && sheetL >= 50 && sheetL <= 400) {
+            area += (sheetW * sheetL) / 10000;
+        }
+        if (duvetW && duvetL && duvetW >= 50 && duvetW <= 400 && duvetL >= 50 && duvetL <= 400) {
+            area += (2 * duvetW * duvetL) / 10000;
+        }
+        if (pillowCount > 0 && pillowW && pillowL && pillowW >= 20 && pillowW <= 150 && pillowL >= 20 && pillowL <= 150) {
+            area += (2 * pillowCount * pillowW * pillowL) / 10000;
+        }
+
+        const basePrice = parseFloat(radio.getAttribute('data-price')) || 0;
+        const pricePerSqm = parseFloat(radio.getAttribute('data-price-per-sqm')) || 0;
+        const total = area > 0 ? Math.round((basePrice + area * pricePerSqm) * 100) / 100 : 0;
+
+        return {
+            sheetW, sheetL, duvetW, duvetL,
+            pillowCount, pillowW, pillowL,
+            area, basePrice, pricePerSqm, total
+        };
+    }
+
+    function updateCustomPriceUI() {
+        const radio = getSelectedVariantRadio();
+        if (!radio || radio.getAttribute('data-is-custom') !== 'true') return;
+
+        const state = computeCustomSizeState(radio);
+        const areaEl = document.getElementById('customAreaDisplay');
+        const breakdownEl = document.getElementById('customBreakdownText');
+        const calcPriceEl = document.getElementById('customCalculatedPrice');
+        const displayPriceEl = document.getElementById('displayPrice');
+
+        if (areaEl) areaEl.textContent = state.area.toFixed(2) + ' м²';
+
+        if (state.area > 0 && state.total > 0) {
+            const parts = [`${state.area.toFixed(2)} м² × ${state.pricePerSqm.toFixed(2)} €`];
+            if (state.basePrice > 0) {
+                parts.push(`+ ${state.basePrice.toFixed(2)} € базова цена`);
+            }
+            if (breakdownEl) breakdownEl.textContent = parts.join(' ');
+            if (calcPriceEl) calcPriceEl.textContent = state.total.toFixed(2) + ' €';
+            if (displayPriceEl) displayPriceEl.textContent = state.total.toFixed(2) + ' €';
+        } else {
+            if (breakdownEl) breakdownEl.textContent = 'Въведете размери за изчисление';
+            if (calcPriceEl) calcPriceEl.textContent = '-- €';
+            if (displayPriceEl) {
+                displayPriceEl.textContent = state.basePrice > 0
+                    ? `${state.basePrice.toFixed(2)} € + ${state.pricePerSqm.toFixed(2)} €/м²`
+                    : `${state.pricePerSqm.toFixed(2)} €/м²`;
+            }
+        }
+    }
+
+    function validateCustomInputs(markInvalid = true) {
+        const radio = getSelectedVariantRadio();
+        const errorBox = document.getElementById('customSizeError');
+        if (!radio || radio.getAttribute('data-is-custom') !== 'true') {
+            if (errorBox) errorBox.hidden = true;
+            return true;
+        }
+
+        const inputs = document.querySelectorAll('#customSizePanel .custom-dim-input');
+        inputs.forEach(el => {
+            el.classList.remove('is-invalid');
+            el.setAttribute('aria-invalid', 'false');
+        });
+
+        const sheetWEl = document.getElementById('sheetWidth');
+        const sheetLEl = document.getElementById('sheetLength');
+        const duvetWEl = document.getElementById('duvetWidth');
+        const duvetLEl = document.getElementById('duvetLength');
+        const pillowCountEl = document.getElementById('pillowCount');
+        const pillowWEl = document.getElementById('pillowWidth');
+        const pillowLEl = document.getElementById('pillowLength');
+
+        const s = computeCustomSizeState(radio);
+        let firstBad = null;
+        let errorMsg = '';
+
+        const checkRange = (el, val, label, min, max) => {
+            if (val === null) return true;
+            if (Number.isNaN(val) || val < min || val > max) {
+                if (!firstBad) {
+                    firstBad = el;
+                    errorMsg = `${label} трябва да бъде цяло число между ${min} и ${max} см.`;
+                }
+                return false;
+            }
+            return true;
+        };
+
+        checkRange(sheetWEl, s.sheetW, 'Ширината на долния чаршаф', 50, 400);
+        checkRange(sheetLEl, s.sheetL, 'Дължината на долния чаршаф', 50, 400);
+        if (!errorMsg && (s.sheetW === null) !== (s.sheetL === null)) {
+            firstBad = s.sheetW === null ? sheetWEl : sheetLEl;
+            errorMsg = 'Моля, въведете и ширина, и дължина за долния чаршаф.';
+        }
+
+        checkRange(duvetWEl, s.duvetW, 'Ширината на плика за завивка', 50, 400);
+        checkRange(duvetLEl, s.duvetL, 'Дължината на плика за завивка', 50, 400);
+        if (!errorMsg && (s.duvetW === null) !== (s.duvetL === null)) {
+            firstBad = s.duvetW === null ? duvetWEl : duvetLEl;
+            errorMsg = 'Моля, въведете и ширина, и дължина за плика за завивка.';
+        }
+
+        if (!errorMsg && (Number.isNaN(s.pillowCount) || s.pillowCount < 0 || s.pillowCount > 10)) {
+            firstBad = pillowCountEl;
+            errorMsg = 'Броят калъфки трябва да бъде между 0 и 10.';
+        }
+        checkRange(pillowWEl, s.pillowW, 'Ширината на калъфката', 20, 150);
+        checkRange(pillowLEl, s.pillowL, 'Дължината на калъфката', 20, 150);
+        if (!errorMsg && s.pillowCount > 0 && (s.pillowW === null || s.pillowL === null)) {
+            firstBad = s.pillowW === null ? pillowWEl : pillowLEl;
+            errorMsg = 'Моля, въведете ширина и дължина за калъфките (или изберете 0 бр.).';
+        }
+
+        if (!errorMsg && s.area <= 0) {
+            firstBad = sheetWEl;
+            errorMsg = 'Моля, въведете размери поне за един артикул (долен чаршаф, плик за завивка или калъфки).';
+        }
+
+        if (errorMsg) {
+            if (markInvalid && firstBad) {
+                firstBad.classList.add('is-invalid');
+                firstBad.setAttribute('aria-invalid', 'true');
+            }
+            if (errorBox) {
+                errorBox.textContent = errorMsg;
+                errorBox.hidden = false;
+            }
+            if (markInvalid && firstBad) firstBad.focus();
+            return false;
+        }
+
+        if (errorBox) {
+            errorBox.textContent = '';
+            errorBox.hidden = true;
+        }
+        return true;
+    }
+
+    function applyVariantSelection(radio) {
+        if (!radio) return;
         document.querySelectorAll('.variant-btn').forEach(btn => btn.classList.remove('active'));
-        element.classList.add('active');
+        const label = radio.closest('.variant-btn');
+        if (label) label.classList.add('active');
 
-        const variantId = element.getAttribute('data-variant-id');
-        const price = element.getAttribute('data-price');
-        const stock = element.getAttribute('data-stock');
-        const quantity = element.getAttribute('data-quantity');
-        const dimensions = element.getAttribute('data-dimensions');
-        const weight = element.getAttribute('data-weight');
+        const isCustom = radio.getAttribute('data-is-custom') === 'true';
+        const price = radio.getAttribute('data-price');
+        const stock = radio.getAttribute('data-stock');
+        const quantity = radio.getAttribute('data-quantity');
+        const dimensions = radio.getAttribute('data-dimensions');
+        const weight = radio.getAttribute('data-weight');
 
-        document.getElementById('selectedVariantId').value = variantId;
-        document.getElementById('displayPrice').textContent = price + ' €';
-        document.getElementById('displayStock').textContent = stock + ' (' + quantity + ' бр.)';
+        document.getElementById('displayStock').textContent = isCustom ? stock : `${stock} (${quantity} бр.)`;
         document.getElementById('displayDimensions').textContent = dimensions;
-        document.getElementById('displayWeight').textContent = weight + ' кг';
+        document.getElementById('displayWeight').textContent = isCustom ? 'По размер' : `${weight} кг`;
 
-        const variantImg = element.getAttribute('data-image');
+        const customPanel = document.getElementById('customSizePanel');
+        if (customPanel) {
+            customPanel.hidden = !isCustom;
+            customPanel.querySelectorAll('input, textarea').forEach(el => {
+                el.disabled = !isCustom;
+            });
+            const errorBox = document.getElementById('customSizeError');
+            if (errorBox) errorBox.hidden = true;
+        }
+
+        if (isCustom) {
+            updateCustomPriceUI();
+        } else {
+            document.getElementById('displayPrice').textContent = price + ' €';
+        }
+
+        const variantImg = radio.getAttribute('data-image');
         if (variantImg) {
             changeMainImage(variantImg);
         }
@@ -288,7 +596,7 @@
         const addBtn = document.getElementById('addToCartBtn');
         const addLabel = document.getElementById('addToCartLabel');
         if (addBtn && addLabel) {
-            const available = stock === 'В наличност';
+            const available = isCustom || stock === 'В наличност';
             addBtn.disabled = !available;
             addLabel.textContent = available ? 'Добави в количката' : 'Изчерпан вариант';
         }
@@ -302,6 +610,61 @@
         if (current > 99) current = 99;
         input.value = current;
     }
+
+    document.addEventListener('DOMContentLoaded', function () {
+        const radios = document.querySelectorAll('input[name="variant_id"]');
+        radios.forEach(radio => {
+            radio.addEventListener('change', () => applyVariantSelection(radio));
+        });
+
+        const checked = getSelectedVariantRadio();
+        if (checked) {
+            applyVariantSelection(checked);
+        }
+
+        const customPanel = document.getElementById('customSizePanel');
+        if (customPanel) {
+            const pillowCountEl = document.getElementById('pillowCount');
+            const pillowWEl = document.getElementById('pillowWidth');
+            const pillowLEl = document.getElementById('pillowLength');
+            const ensurePillowCount = () => {
+                if (
+                    pillowCountEl &&
+                    pillowCountEl.value.trim() === '' &&
+                    ((pillowWEl && pillowWEl.value.trim() !== '') || (pillowLEl && pillowLEl.value.trim() !== ''))
+                ) {
+                    pillowCountEl.value = pillowCountEl.getAttribute('data-default-count') || '2';
+                }
+            };
+            if (pillowWEl) pillowWEl.addEventListener('input', ensurePillowCount);
+            if (pillowLEl) pillowLEl.addEventListener('input', ensurePillowCount);
+
+            customPanel.querySelectorAll('.custom-dim-input').forEach(input => {
+                input.addEventListener('input', () => {
+                    input.classList.remove('is-invalid');
+                    input.setAttribute('aria-invalid', 'false');
+                    const errorBox = document.getElementById('customSizeError');
+                    if (errorBox) errorBox.hidden = true;
+                    updateCustomPriceUI();
+                });
+                input.addEventListener('blur', () => {
+                    updateCustomPriceUI();
+                });
+            });
+        }
+
+        const orderForm = document.getElementById('orderForm');
+        if (orderForm) {
+            orderForm.addEventListener('submit', function (e) {
+                const radio = getSelectedVariantRadio();
+                if (radio && radio.getAttribute('data-is-custom') === 'true') {
+                    if (!validateCustomInputs(true)) {
+                        e.preventDefault();
+                    }
+                }
+            });
+        }
+    });
 </script>
 
 {% endblock %}

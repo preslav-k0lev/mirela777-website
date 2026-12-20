@@ -28,11 +28,12 @@ class CartProductVariant(models.Model):
         related_name='in_carts'
     )
     quantity = models.PositiveIntegerField(default=1)
+    custom_dimensions = models.JSONField(blank=True, null=True)
+    custom_unit_price = models.DecimalField(max_digits=10, decimal_places=2, blank=True, null=True)
 
     class Meta:
-
         verbose_name_plural = "Cart Product Variants"
-        unique_together = ('cart', 'product_variant')
 
     def __str__(self):
-        return f"{self.quantity}x {self.product_variant} in Cart {self.cart.id}"
+        suffix = " (по размер)" if self.custom_dimensions else ""
+        return f"{self.quantity}x {self.product_variant}{suffix} in Cart {self.cart.id}"

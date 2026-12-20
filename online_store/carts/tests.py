@@ -185,3 +185,129 @@ class CartTests(TestCase):
 
         resp = self.client.post(reverse('cart_remove', args=[888888]))
         self.assertRedirects(resp, reverse('cart'))
+
+    def test_custom_size_anonymous_multiple_entries_update_remove_and_merge(self):
+        custom_variant = ProductVariant.objects.create(
+            product=self.product,
+            size='Ушиване по размер',
+            sku='SAT-CUSTOM',
+            price=Decimal('0.00'),
+            cogs_price=Decimal('0.00'),
+            price_per_sqm=Decimal('6.00'),
+            quantity=99,
+            is_in_stock=True,
+            is_custom_size=True,
+        )
+
+        # Invalid custom dimensions should fail cleanly
+        bad_resp = self.client.post(
+            reverse('add_to_cart'),
+            {'variant_id': custom_variant.pk, 'quantity': 1, 'sheet_width': '200'},
+            HTTP_X_REQUESTED_WITH='XMLHttpRequest',
+        )
+        self.assertEqual(bad_resp.status_code, 400)
+        self.assertEqual(bad_resp.json()['success'], False)
+
+        # Add first custom size (4.80 m² -> 28.80 €)
+        resp1 = self.client.post(
+            reverse('add_to_cart'),
+            {
+                'variant_id': custom_variant.pk,
+                'quantity': 1,
+                'sheet_width': '200',
+                'sheet_length': '240',
+                'pillowcase_count': '0',
+                'custom_note': 'С ластик',
+            },
+        )
+        self.assertEqual(resp1.status_code, 302)
+
+        # Add same custom size again -> increments quantity to 2
+        self.client.post(
+            reverse('add_to_cart'),
+            {
+                'variant_id': custom_variant.pk,
+                'quantity': 1,
+                'sheet_width': '200',
+                'sheet_length': '240',
+                'pillowcase_count': '0',
+                'custom_note': 'С ластик',
+            },
+        )
+
+        # Add a second distinct custom size (200x220 duvet -> 8.80 m² -> 52.80 €)
+        self.client.post(
+            reverse('add_to_cart'),
+            {
+                'variant_id': custom_variant.pk,
+                'quantity': 1,
+                'duvet_width': '200',
+                'duvet_length': '220',
+                'pillowcase_count': '0',
+            },
+        )
+
+        cart_resp = self.client.get(reverse('cart'))
+        self.assertEqual(cart_resp.status_code, 200)
+        self.assertEqual(cart_resp.context['total_quantity'], 3)
+        # 2 * 28.80 + 52.80 = 110.40 €
+        self.assertEqual(cart_resp.context['subtotal'], Decimal('110.40'))
+        self.assertContains(cart_resp, 'Долен чаршаф: 200 × 240 см')
+        self.assertContains(cart_resp, 'Плик за завивка: 200 × 220 см')
+        self.assertContains(cart_resp, 'Бележка: С ластик')
+
+        # Update quantity on first custom item, remove second
+        items = cart_resp.context['items']
+        self.assertEqual(len(items), 2)
+        first_key = items[0]['id']
+        second_key = items[1]['id']
+
+        self.client.post(reverse('cart_update', args=[first_key]), {'quantity': 1})
+        self.client.post(reverse('cart_remove', args=[second_key]))
+
+        cart_after = self.client.get(reverse('cart'))
+        self.assertEqual(cart_after.context['total_quantity'], 1)
+        self.assertEqual(cart_after.context['subtotal'], Decimal('28.80'))
+
+        # Login merges anonymous custom item into DB cart
+        self.client.post(
+            reverse('login'),
+            {'username': self.user.email, 'password': 'StrongPassword123!'},
+        )
+        merged_cart = self.client.get(reverse('cart'))
+        self.assertEqual(merged_cart.context['total_quantity'], 1)
+        self.assertEqual(merged_cart.context['subtotal'], Decimal('28.80'))
+        self.assertEqual(
+            CartProductVariant.objects.filter(
+                cart__user=self.user,
+                product_variant=custom_variant,
+            ).count(),
+            1,
+        )
+
+        # Authenticated user adds another distinct custom size -> 2 DB rows
+        self.client.post(
+            reverse('add_to_cart'),
+            {
+                'variant_id': custom_variant.pk,
+                'quantity': 1,
+                'duvet_width': '150',
+                'duvet_length': '210',
+                'pillowcase_count': '0',
+            },
+        )
+        auth_cart = self.client.get(reverse('cart'))
+        self.assertEqual(len(auth_cart.context['items']), 2)
+        self.assertEqual(
+            CartProductVariant.objects.filter(
+                cart__user=self.user,
+                product_variant=custom_variant,
+            ).count(),
+            2,
+        )
+
+        # Remove via ci_<id>
+        ci_key = auth_cart.context['items'][0]['id']
+        self.assertTrue(str(ci_key).startswith('ci_'))
+        self.client.post(reverse('cart_remove', args=[ci_key]))
+        self.assertEqual(len(self.client.get(reverse('cart')).context['items']), 1)

@@ -1,18 +1,22 @@
+import uuid
+
 from carts.models import CartProductVariant
 from carts.utils import (
     MAX_CART_ITEM_QTY,
     get_cart_count,
     get_or_create_user_cart,
     get_sanitized_session_cart,
+    get_sanitized_session_custom_cart,
     parse_int,
     sync_session_cart_to_user,
 )
 from django.contrib import messages
-from django.db.models import Min
+from django.db.models import Min, Q
 from django.http import JsonResponse
 from django.shortcuts import get_object_or_404, redirect, render
 from django.utils.http import url_has_allowed_host_and_scheme
 
+from .custom_sizing import CustomSizeValidationError, parse_and_calculate_custom_size
 from .models import Category, Favorite, Product, ProductVariant
 
 
@@ -38,7 +42,7 @@ def category_detail(request, pk):
     # Get active products in category
     products_qs = Product.objects.filter(category=category, is_active=True).prefetch_related(
         'variants'
-    ).annotate(min_price=Min('variants__price'))
+    ).annotate(min_price=Min('variants__price', filter=Q(variants__is_custom_size=False)))
 
     # Material filtering if provided
     selected_material = request.GET.get('material', '').strip()
@@ -83,7 +87,10 @@ def product_detail(request, slug):
         slug=slug,
         is_active=True
     )
-    variants = list(product.variants.all())
+    variants = [
+        v for v in product.variants.all()
+        if not (v.is_custom_size and not v.is_in_stock)
+    ]
 
     # Selected or default variant
     variant_sku = request.GET.get('sku')
@@ -235,22 +242,83 @@ def add_to_cart(request):
         messages.error(request, error_msg)
         return redirect(_safe_referer_or(request, '/'))
 
-    if request.user.is_authenticated:
-        cart = sync_session_cart_to_user(request) or get_or_create_user_cart(request.user)
-        item, created = CartProductVariant.objects.get_or_create(
-            cart=cart,
-            product_variant=variant,
-            defaults={'quantity': quantity},
-        )
-        if not created:
-            item.quantity = min(MAX_CART_ITEM_QTY, item.quantity + quantity)
-            item.save(update_fields=['quantity'])
+    if variant.is_custom_size:
+        try:
+            custom_dimensions, custom_unit_price = parse_and_calculate_custom_size(request.POST, variant)
+        except CustomSizeValidationError as exc:
+            error_msg = str(exc)
+            if is_ajax:
+                return JsonResponse({'success': False, 'message': error_msg}, status=400)
+            messages.error(request, error_msg)
+            return redirect(_safe_referer_or(request, '/'))
+
+        if request.user.is_authenticated:
+            cart = sync_session_cart_to_user(request) or get_or_create_user_cart(request.user)
+            existing_item = None
+            for candidate in CartProductVariant.objects.filter(
+                cart=cart,
+                product_variant=variant,
+                custom_dimensions__isnull=False,
+            ):
+                if candidate.custom_dimensions == custom_dimensions:
+                    existing_item = candidate
+                    break
+            if existing_item:
+                existing_item.quantity = min(MAX_CART_ITEM_QTY, existing_item.quantity + quantity)
+                existing_item.custom_unit_price = custom_unit_price
+                existing_item.save(update_fields=['quantity', 'custom_unit_price'])
+            else:
+                CartProductVariant.objects.create(
+                    cart=cart,
+                    product_variant=variant,
+                    quantity=quantity,
+                    custom_dimensions=custom_dimensions,
+                    custom_unit_price=custom_unit_price,
+                )
+        else:
+            custom_cart = get_sanitized_session_custom_cart(request.session)
+            matched_key = None
+            for key, entry in custom_cart.items():
+                if entry['variant_id'] == variant.pk and entry['custom_dimensions'] == custom_dimensions:
+                    matched_key = key
+                    break
+            if matched_key:
+                custom_cart[matched_key]['quantity'] = min(
+                    MAX_CART_ITEM_QTY,
+                    custom_cart[matched_key]['quantity'] + quantity,
+                )
+            else:
+                new_key = f"c_{uuid.uuid4().hex[:12]}"
+                custom_cart[new_key] = {
+                    'variant_id': variant.pk,
+                    'quantity': quantity,
+                    'custom_dimensions': custom_dimensions,
+                }
+            request.session['custom_cart'] = custom_cart
+            request.session.modified = True
     else:
-        cart = get_sanitized_session_cart(request.session)
-        str_id = str(variant.pk)
-        cart[str_id] = min(MAX_CART_ITEM_QTY, cart.get(str_id, 0) + quantity)
-        request.session['cart'] = cart
-        request.session.modified = True
+        if request.user.is_authenticated:
+            cart = sync_session_cart_to_user(request) or get_or_create_user_cart(request.user)
+            item = CartProductVariant.objects.filter(
+                cart=cart,
+                product_variant=variant,
+                custom_dimensions__isnull=True,
+            ).first()
+            if item:
+                item.quantity = min(MAX_CART_ITEM_QTY, item.quantity + quantity)
+                item.save(update_fields=['quantity'])
+            else:
+                CartProductVariant.objects.create(
+                    cart=cart,
+                    product_variant=variant,
+                    quantity=quantity,
+                )
+        else:
+            cart = get_sanitized_session_cart(request.session)
+            str_id = str(variant.pk)
+            cart[str_id] = min(MAX_CART_ITEM_QTY, cart.get(str_id, 0) + quantity)
+            request.session['cart'] = cart
+            request.session.modified = True
 
     total_items = get_cart_count(request)
     success_msg = f'"{variant.product.name} ({variant.size})" беше добавен в количката.'

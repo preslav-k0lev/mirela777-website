@@ -66,6 +66,7 @@ class OrderProductVariant(models.Model):
 
     unit_price = models.DecimalField(max_digits=10, decimal_places=2)
     sub_total = models.DecimalField(max_digits=10, decimal_places=2)
+    custom_dimensions = models.JSONField(blank=True, null=True)
 
     def __str__(self):
         return f"Variant {self.product_variant_id} for Order #{self.order_id}"

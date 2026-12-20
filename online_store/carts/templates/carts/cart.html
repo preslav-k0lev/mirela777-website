@@ -42,7 +42,19 @@
                 </a>
                 <strong class="fs-5 text-nowrap" style="color:var(--brass)">{{ item.line_total|floatformat:2 }} €</strong>
               </div>
-              <p class="text-muted small mb-1">Размер: {{ item.variant.size }}</p>
+              <p class="text-muted small mb-1">
+                Размер: {{ item.variant.size }}
+                {% if item.is_custom_size %}
+                <span class="badge bg-light text-dark border ms-1">Индивидуален размер</span>
+                {% endif %}
+              </p>
+              {% if item.custom_lines %}
+              <ul class="list-unstyled small text-muted mb-2 ps-2 border-start" style="border-color: var(--brass) !important;">
+                {% for line in item.custom_lines %}
+                <li>{{ line }}</li>
+                {% endfor %}
+              </ul>
+              {% endif %}
               <p class="text-muted small mb-3">Единична цена: {{ item.unit_price|floatformat:2 }} €</p>
             </div>
 

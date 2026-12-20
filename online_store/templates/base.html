@@ -653,8 +653,8 @@
         .variant-btn {
             border: 1px solid var(--line);
             background: #fff;
-            padding: 0.7rem 1.2rem;
-            font-size: 0.9rem;
+            padding: 0.75rem 1.1rem;
+            font-size: 0.95rem;
             font-weight: 500;
             border-radius: 2px;
             cursor: pointer;
@@ -670,14 +670,54 @@
             border-color: var(--brass);
         }
 
-        .variant-btn.active {
+        .variant-btn.active,
+        .variant-btn:has(input[type="radio"]:checked) {
             border-color: var(--ink);
             background: var(--ink);
             color: #fff;
         }
 
-        .variant-btn.active .variant-price {
-            color: #fff;
+        .variant-btn.active .variant-price,
+        .variant-btn:has(input[type="radio"]:checked) .variant-price {
+            color: #fff !important;
+        }
+
+        .variant-btn.active .text-muted,
+        .variant-btn:has(input[type="radio"]:checked) .text-muted {
+            color: rgba(255, 255, 255, 0.72) !important;
+        }
+
+        .variant-radio {
+            width: 1.15rem;
+            height: 1.15rem;
+            accent-color: var(--brass);
+            cursor: pointer;
+            flex-shrink: 0;
+        }
+
+        .custom-size-panel {
+            background: var(--paper);
+            border: 1px solid var(--sage-deep);
+            border-radius: 2px;
+            padding: 1.1rem;
+            margin-top: 0.75rem;
+        }
+
+        .custom-size-panel .form-control {
+            font-size: max(1rem, 1em);
+            min-height: 44px;
+            border-radius: 2px;
+            border-color: var(--sage-deep);
+        }
+
+        .custom-size-panel .form-control:focus {
+            border-color: var(--brass);
+            box-shadow: 0 0 0 0.2rem rgba(192, 130, 68, 0.18);
+        }
+
+        .custom-size-panel .form-control:is(:user-invalid, .is-invalid) {
+            border-color: #b42318;
+            background-color: #fef3f2;
         }
 
         .qty-input-group {

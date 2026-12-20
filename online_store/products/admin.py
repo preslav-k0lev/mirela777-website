@@ -14,9 +14,9 @@ class ProductVariantInline(admin.StackedInline):
     extra = 1
     show_change_link = True
     fields = (
-        ("size", "sku"),
+        ("size", "sku", "is_custom_size"),
         ("image", "image_preview"),
-        ("price", "cogs_price"),
+        ("price", "price_per_sqm", "cogs_price"),
         ("quantity", "is_in_stock", "low_stock_threshold"),
         ("weight", "dimensions"),
     )
@@ -38,16 +38,16 @@ class ProductVariantInline(admin.StackedInline):
 
 @admin.register(ProductVariant)
 class ProductVariantAdmin(admin.ModelAdmin):
-    list_display = ("__str__", "image_preview", "product", "size", "sku", "price", "quantity", "is_in_stock")
-    list_filter = ("is_in_stock", "product__category")
+    list_display = ("__str__", "image_preview", "product", "size", "is_custom_size", "price", "price_per_sqm", "quantity", "is_in_stock")
+    list_filter = ("is_custom_size", "is_in_stock", "product__category")
     search_fields = ("sku", "product__name", "size")
     readonly_fields = ("image_preview",)
     fieldsets = (
         ("Variant info", {
-            "fields": ("product", "size", "sku", "image", "image_preview"),
+            "fields": ("product", "size", "sku", "is_custom_size", "image", "image_preview"),
         }),
         ("Pricing", {
-            "fields": ("price", "cogs_price"),
+            "fields": ("price", "price_per_sqm", "cogs_price"),
         }),
         ("Inventory", {
             "fields": ("quantity", "is_in_stock", "low_stock_threshold"),
@@ -74,8 +74,9 @@ class ProductVariantAdmin(admin.ModelAdmin):
 
 @admin.register(Product)
 class ProductAdmin(admin.ModelAdmin):
-    list_display = ("name", "category", "is_active", "created_at", "updated_at")
-    list_filter = ("is_active", "category")
+    list_display = ("name", "category", "allow_custom_size", "is_active", "created_at", "updated_at")
+    list_filter = ("allow_custom_size", "is_active", "category")
+    list_editable = ("allow_custom_size",)
     search_fields = ("name", "slug", "tags")
     prepopulated_fields = {"slug": ("name",)}
     filter_horizontal = ("discounts",)
@@ -87,7 +88,7 @@ class ProductAdmin(admin.ModelAdmin):
             "fields": ("name", "title", "slug", "category", "description"),
         }),
         ("Details", {
-            "fields": ("material", "pillow_cases"),
+            "fields": ("material", "pillow_cases", "allow_custom_size"),
         }),
         ("Discounts", {
             "fields": ("discounts",),
@@ -101,6 +102,19 @@ class ProductAdmin(admin.ModelAdmin):
         }),
     )
 
+    def save_model(self, request, obj, form, change):
+        if not change and obj.category_id and obj.category.allow_custom_size and not obj.allow_custom_size:
+            obj.allow_custom_size = True
+        super().save_model(request, obj, form, change)
+
+    def save_related(self, request, form, formsets, change):
+        super().save_related(request, form, formsets, change)
+        obj = form.instance
+        if obj.allow_custom_size:
+            obj.sync_custom_variant()
+        elif change and "allow_custom_size" in form.changed_data:
+            obj.variants.filter(is_custom_size=True).update(is_in_stock=False)
+
 
 # ──────────────────────────────────────────────
 # Category
@@ -108,10 +122,10 @@ class ProductAdmin(admin.ModelAdmin):
 
 @admin.register(Category)
 class CategoryAdmin(admin.ModelAdmin):
-    list_display = ("name", "image_preview", "is_featured")
-    list_editable = ("is_featured",)
+    list_display = ("name", "image_preview", "is_featured", "allow_custom_size", "default_custom_price_per_sqm")
+    list_editable = ("is_featured", "allow_custom_size")
     search_fields = ("name",)
-    fields = ("name", "image", "image_preview", "is_featured")
+    fields = ("name", "image", "image_preview", "is_featured", "allow_custom_size", "default_custom_price_per_sqm")
     readonly_fields = ("image_preview",)
 
     def image_preview(self, obj):
