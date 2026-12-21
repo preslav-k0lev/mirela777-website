@@ -1,0 +1,317 @@
+{% extends "base.html" %}
+
+{% block extra_head %}
+<style>
+    /* ─── ТОПЛА ПАЛИТРА ЗА НАЧАЛНАТА СТРАНИЦА (Debbuging / Preview) ─── */
+    :root {
+        /* Фонове: мек топъл лен, ванилия и крем */
+        --chalk: #FAF7F2; /* топъл кремав фон */
+        --paper: #FFFFFF;
+        --sage: #F3ECE2; /* топъл овесен/ленен цвят за Hero и секции */
+        --sage-deep: #D8C7B5; /* топъл капучино кант */
+        --line: #EBE3D7; /* топла бежова разделителна линия */
+
+        /* Текстове и тъмни акценти: дълбок топъл шоколад/еспресо вместо студено сиво */
+        --ink: #2C221E; /* топъл тъмен шоколадов тон */
+        --muted: #7D7065; /* меко топло сиво-кафяво */
+
+        /* Акценти: топъл кехлибар / карамел / златист мед */
+        --brass: #C08244; /* топъл наситен мед/карамел */
+    }
+
+    body {
+        background-color: var(--chalk);
+        color: var(--ink);
+    }
+
+    /* Навигация с топъл филтър */
+    .navbar {
+        background: rgba(250, 247, 242, 0.94) !important;
+        border-bottom-color: var(--line) !important;
+    }
+
+    /* Топ лента с топъл еспресо цвят */
+    .topbar {
+        background: #251B17 !important;
+        color: #F5EBE1 !important;
+    }
+
+    /* Hero секция с уютен нюанс */
+    .hero-copy {
+        background: var(--sage) !important;
+    }
+
+    .hero-copy p {
+        color: #5C4F45 !important;
+    }
+
+    /* Бутони с топъл акцент */
+    .btn-mirela {
+        background: var(--ink) !important;
+        border-color: var(--ink) !important;
+    }
+
+    .btn-mirela:hover {
+        background: var(--brass) !important;
+        border-color: var(--brass) !important;
+        box-shadow: 0 4px 15px rgba(192, 130, 68, 0.25);
+    }
+
+    /* Секция с предимства */
+    .values {
+        background: #FDFBF8 !important;
+        border-bottom-color: var(--line) !important;
+    }
+
+    .value i {
+        color: var(--brass) !important;
+    }
+
+    /* Категории - плочки с топъл тон */
+    .cat-tile {
+        background: var(--sage) !important;
+    }
+
+    .cat-tile:hover {
+        background: #EADBCE !important;
+    }
+
+    .cat-tile.tall {
+        background: #231A17 !important;
+    }
+
+    .cat-tile.tall:hover {
+        background: #2E221E !important;
+    }
+
+    /* Продуктови карти */
+    .product-media {
+        background: #F5EEE6 !important;
+    }
+
+    .price {
+        color: var(--brass) !important;
+    }
+
+    /* Секция "Три тъкани" с дълбок топъл какаов фон */
+    .materials {
+        background: #231A17 !important;
+        color: #EFE4D8 !important;
+    }
+
+    .material {
+        border-top-color: rgba(243, 236, 226, 0.18) !important;
+    }
+
+    .material p {
+        color: #C8B9AA !important;
+    }
+
+    /* Отзиви */
+    .review {
+        background: #FFFFFF !important;
+        border-color: var(--line) !important;
+        box-shadow: 0 2px 10px rgba(74, 53, 40, 0.03);
+    }
+
+    .stars {
+        color: var(--brass) !important;
+    }
+
+    /* Бюлетин */
+    .newsletter {
+        background: var(--sage) !important;
+    }
+
+    .newsletter .form-control {
+        border-color: var(--sage-deep) !important;
+        background: #FFFFFF !important;
+    }
+
+    /* Футър */
+    footer {
+        background: #1C1411 !important;
+        color: #C4B5A6 !important;
+    }
+
+    footer h4 {
+        color: #F8F3ED !important;
+    }
+
+    footer a:hover {
+        color: var(--brass) !important;
+    }
+
+    .footer-bottom {
+        border-top-color: rgba(243, 236, 226, 0.12) !important;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+
+<!-- HERO -->
+<section class="hero">
+    <div class="hero-copy">
+        <h1>Бъди наш бизнес партньор</h1>
+        <!--        <p>Спално бельо от памучен сатен, ранфорс и поплин – меко, дишащо и здраво след стотици пранета.</p>-->
+        <p>Безпроблемно снабдяване на малки бизнеси със суровини.</p>
+        <div class="d-flex gap-3 flex-wrap">
+            <a href="#categories" class="btn btn-mirela">Разгледай суровините</a>
+            <!--            <a href="#categories" class="btn btn-ghost">Избери размер</a>-->
+        </div>
+    </div>
+    <div class="hero-img" role="img" aria-label="Спален комплект Mirela">
+        {% if site_settings.hero_image %}
+        <img src="{{ site_settings.hero_image.url }}"
+             alt="{% if site_settings.hero_title %}{{ site_settings.hero_title }}{% else %}Спален комплект Mirela{% endif %}">
+        {% endif %}
+    </div>
+</section>
+
+<!-- KEY VALUES -->
+<section class="values">
+    <div class="container">
+        <div class="row row-cols-2 row-cols-lg-4">
+            <div class="col">
+                <div class="value"><i class="bi bi-calendar-week"></i>
+                    <div><strong>Дългосрочен договор</strong><span>с възможности за по-добри оферти</span></div>
+                </div>
+            </div>
+            <div class="col">
+                <div class="value"><i class="bi bi-arrow-repeat"></i>
+                    <div><strong>14 дни за връщане</strong><span>лесна замяна и връщане</span></div>
+                </div>
+            </div>
+            <!--            <div class="col">-->
+            <!--                <div class="value"><i class="bi bi-cash-coin"></i>-->
+            <!--                    <div><strong>Плащане при доставка</strong><span>или сигурно с карта</span></div>-->
+            <!--                </div>-->
+            <!--            </div>-->
+            <div class="col">
+                <div class="value"><i class="bi bi-patch-check"></i>
+                    <div><strong>30 години</strong><span>опит и контакти</span></div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- CATEGORIES -->
+<section class="section" id="categories">
+    <div class="container">
+        <div class="section-head">
+            <h2>Продукти за малки бизнеси</h2>
+            <!--            <a href="#categories" class="link-more">Виж всички</a>-->
+        </div>
+        <div class="row g-3">
+            <div class="col-lg-5">
+                {% if featured_category %}
+                <a href="{% url 'category_detail' featured_category.pk %}"
+                   class="cat-tile tall h-100 {% if featured_category.image %}has-image{% endif %}">
+                    {% if featured_category.image %}
+                    <img src="{{ featured_category.image.url }}" alt="{{ featured_category.name }}" class="cat-tile-bg"
+                         loading="lazy">
+                    {% endif %}
+                    <div class="cat-tile-content">
+                        <h3>{{ featured_category.name }}</h3>
+                        <small>Разгледай колекцията</small>
+                    </div>
+                </a>
+                {% else %}
+                <a href="#categories" class="cat-tile tall h-100">
+                    <div class="cat-tile-content">
+                        <h3>Нови колекции</h3>
+                        <small>Най-новото от сезона</small>
+                    </div>
+                </a>
+                {% endif %}
+            </div>
+            <div class="col-lg-7">
+                <div class="row g-3">
+                    {% for category in other_categories %}
+                    <div class="col-sm-6">
+                        <a href="{% url 'category_detail' category.pk %}"
+                           class="cat-tile {% if category.image %}has-image{% endif %}">
+                            {% if category.image %}
+                            <img src="{{ category.image.url }}" alt="{{ category.name }}" class="cat-tile-bg"
+                                 loading="lazy">
+                            {% endif %}
+                            <div class="cat-tile-content">
+                                <h3>{{ category.name }}</h3>
+                                <small>Разгледай</small>
+                            </div>
+                        </a>
+                    </div>
+                    {% empty %}
+                    {% if not featured_category %}
+                    <div class="col-sm-6">
+                        <a href="#categories" class="cat-tile">
+                            <div class="cat-tile-content"><h3>Спални комплекти</h3><small>Разгледай</small></div>
+                        </a>
+                    </div>
+                    <div class="col-sm-6">
+                        <a href="#categories" class="cat-tile">
+                            <div class="cat-tile-content"><h3>Памучен сатен</h3><small>Разгледай</small></div>
+                        </a>
+                    </div>
+                    {% endif %}
+                    {% endfor %}
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- BESTSELLERS -->
+<section class="section pt-0" id="bestsellers">
+    <div class="container">
+        <div class="section-head">
+            <h2>Най-търсени продукти</h2>
+            <a href="#categories" class="link-more">Всички категории</a>
+        </div>
+        <div class="row g-4 row-cols-2 row-cols-lg-4">
+            {% for product in products %}
+            <div class="col">
+                <div class="product-card h-100 d-flex flex-column">
+                    <div class="product-media position-relative">
+                        <button class="btn-fav {% if product.id in favorite_ids %}active{% endif %}"
+                                data-product-id="{{ product.id }}"
+                                title="{% if product.id in favorite_ids %}Премахни от любими{% else %}Добави в любими{% endif %}"
+                                aria-label="Любими">
+                            <i class="bi bi-heart"></i>
+                        </button>
+                        <a href="{% url 'product_detail' product.slug %}" class="d-block w-100 h-100">
+                            {% with product.get_main_image as img_url %}
+                            {% if img_url %}
+                            <img src="{{ img_url }}" alt="{{ product.name }}" loading="lazy">
+                            {% else %}
+                            <img src="https://placehold.co/400x400?text=Mirela+777" alt="{{ product.name }}"
+                                 loading="lazy">
+                            {% endif %}
+                            {% endwith %}
+                        </a>
+                    </div>
+                    <div class="product-card-body d-flex flex-column flex-grow-1 pt-3">
+                        <small class="text-muted text-uppercase"
+                               style="font-size: 0.75rem;">{{product.category.name}}</small>
+                        <a href="{% url 'product_detail' product.slug %}" class="text-decoration-none text-dark">
+                            <div class="product-name fs-6 fw-semibold mt-1 mb-1">{{ product.name }}</div>
+                        </a>
+                        <div class="mt-auto pt-2">
+                            {% with product.get_min_price as price %}
+                            {% if price %}<span class="price fs-5">{{ price }} €</span>{% endif %}
+                            {% endwith %}
+                            <a href="{% url 'product_detail' product.slug %}"
+                               class="btn btn-mirela btn-detail w-100 mt-2">
+                                Виж детайли
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+</section>
+{% endblock %}

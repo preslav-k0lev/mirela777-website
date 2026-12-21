@@ -331,3 +331,7 @@ def add_to_cart(request):
 
     messages.success(request, success_msg)
     return redirect(_safe_referer_or(request, '/'))
+
+
+def textile_supply(request):
+    return render(request, "products/textile_supply.html")

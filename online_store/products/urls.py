@@ -8,6 +8,7 @@ from .views import (
     home,
     product_detail,
     toggle_favorite,
+    textile_supply
 )
 
 urlpatterns = [
@@ -18,4 +19,7 @@ urlpatterns = [
     path('textiles-guide/', textiles_guide, name='textiles_guide'),
     path('favorites/toggle/<int:product_id>/', toggle_favorite, name='toggle_favorite'),
     path('cart/add/', add_to_cart, name='add_to_cart'),
+    path('cart/add/', add_to_cart, name='add_to_cart'),
+    path('textile-supply/', textile_supply, name='textile_supply'),
+
 ]
